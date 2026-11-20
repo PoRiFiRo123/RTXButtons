@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RTX Buttons</string>
+    <string name="a11y_desc">Lets your TVS RTX handlebar buttons perform actions on this phone: back, home, swipes, taps and opening apps. It does not read what is on your screen; it only notes which app is in front so \"Switch to last app\" works.</string>
+</resources>
