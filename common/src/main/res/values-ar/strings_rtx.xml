@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_rtx_knob_mode">RTX bike buttons control CarPlay</string>
+    <string name="settings_rtx_knob_mode_description">Hold Next or Previous on the bike to move the highlight in CarPlay. Hold Play/Pause to select, twice quickly to go back, three times for the CarPlay home screen. Turn off to use the buttons for music. During calls the buttons answer and hang up as usual.</string>
+</resources>
