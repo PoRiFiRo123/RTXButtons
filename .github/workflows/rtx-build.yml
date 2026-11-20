@@ -64,7 +64,14 @@ jobs:
         run: |
           set -e
           mkdir -p "$RUNNER_TEMP/official" "$RUNNER_TEMP/runtime-assets/offline-mfi"
-          gh release download -R shihabal3amri/DiPlay --pattern '*.apk' -D "$RUNNER_TEMP/official"
+          # Releases are previews, so there may be no "latest": use the newest release with an APK.
+          gh api 'repos/shihabal3amri/DiPlay/releases?per_page=20' \
+            --jq '.[] | "\(.tag_name) prerelease=\(.prerelease) apks=\([.assets[].name | select(endswith(".apk"))] | join(","))"'
+          TAG=$(gh api 'repos/shihabal3amri/DiPlay/releases?per_page=20' \
+            --jq '[.[] | select(any(.assets[]; .name | endswith(".apk")))][0].tag_name')
+          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then echo "No official DiPlay release with an APK"; exit 1; fi
+          echo "Using official release $TAG"
+          gh release download "$TAG" -R shihabal3amri/DiPlay --pattern '*.apk' -D "$RUNNER_TEMP/official"
           found=""
           for apk in "$RUNNER_TEMP"/official/*.apk; do
             if unzip -l "$apk" | grep -q 'assets/offline-mfi/identity.pk8'; then found="$apk"; break; fi
