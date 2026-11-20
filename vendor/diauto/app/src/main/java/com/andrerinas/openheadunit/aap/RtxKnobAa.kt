@@ -1,0 +1,88 @@
+package com.andrerinas.openheadunit.aap
+
+// CarLink: MotoPlay RTX knob mode for Android Auto (docs/VENDOR_CHANGES.md).
+
+import android.content.Context
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.KeyEvent
+import com.andrerinas.openheadunit.connection.CommManager
+import com.andrerinas.openheadunit.utils.AppLog
+import java.io.File
+
+/**
+ * TVS Apache RTX handlebar control in Android Auto.
+ *
+ * The bike sends only Next, Previous and Play/Pause (on a long press of its switches). In knob mode
+ * they drive Android Auto's rotary focus instead of the music:
+ *
+ * - Next: rotate forward (focus moves to the next item)
+ * - Previous: rotate back
+ * - Play/Pause once: select
+ * - Play/Pause twice quickly: back
+ * - Play/Pause three times quickly: Android Auto home
+ *
+ * The rotary keycode (65536) is always announced in service discovery ([KeyCode.supported]), and
+ * [AapTransport.send] turns SOFT_LEFT/SOFT_RIGHT into a scroll-wheel step.
+ * MotoPlay's settings turn the mode off with the shared marker file (same as the CarPlay engine).
+ * During a call the keys keep their normal meaning.
+ */
+internal object RtxKnobAa {
+    private const val OFF_MARKER = "rtx_knob_off"
+    private const val MULTI_PRESS_MS = 700L
+    private const val SOURCE = "rtx-knob"
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var presses = 0
+    private var pressManager: CommManager? = null
+    private val finish = Runnable { finishPresses() }
+
+    private fun enabled(context: Context): Boolean = !File(context.filesDir, OFF_MARKER).exists()
+
+    private fun inCall(context: Context): Boolean =
+        (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.mode
+            .let { it != null && it != AudioManager.MODE_NORMAL }
+
+    /** Returns true when [keyCode] was used for the knob and must not reach Android Auto as a media key. */
+    fun handle(context: Context, keyCode: Int, commManager: CommManager): Boolean {
+        if (!enabled(context) || inCall(context)) return false
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_NEXT -> handler.post { click(commManager, KeyEvent.KEYCODE_SOFT_RIGHT, "forward") }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> handler.post { click(commManager, KeyEvent.KEYCODE_SOFT_LEFT, "back") }
+            KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> handler.post { countPress(commManager) }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun click(commManager: CommManager, keyCode: Int, name: String) {
+        // A fresh down time per press, so the key de-duplication never merges two real presses.
+        val downTime = SystemClock.uptimeMillis()
+        commManager.sendKey(keyCode, true, downTime, SOURCE)
+        commManager.sendKey(keyCode, false, downTime, SOURCE)
+        AppLog.i("RtxKnob: $name")
+    }
+
+    private fun countPress(commManager: CommManager) {
+        if (pressManager !== commManager) presses = 0
+        pressManager = commManager
+        presses++
+        handler.removeCallbacks(finish)
+        handler.postDelayed(finish, MULTI_PRESS_MS)
+    }
+
+    private fun finishPresses() {
+        val commManager = pressManager ?: return
+        val count = presses
+        presses = 0
+        pressManager = null
+        when (count) {
+            1 -> click(commManager, KeyEvent.KEYCODE_DPAD_CENTER, "select")
+            2 -> click(commManager, KeyEvent.KEYCODE_BACK, "back (2 presses)")
+            else -> click(commManager, KeyEvent.KEYCODE_HOME, "home ($count presses)")
+        }
+    }
+}

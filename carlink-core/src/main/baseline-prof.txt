@@ -1,0 +1,4 @@
+# :carlink-core's baseline profile. The host's recorded profile (app/src/release/generated/
+# baselineProfiles) already covers the backend's start-up paths; the blanket rule that compiled
+# the whole package was dropped in low-end round 5 (about 10 MB of compiled code in memory with
+# the app's, for code that rarely runs; docs/LOW_END_PERFORMANCE.md).

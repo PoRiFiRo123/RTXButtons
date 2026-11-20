@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MotoPlay mark (accent layer): a wheel with a play triangle, 108-unit canvas, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M48.5,43.5 L48.5,64.5 L66.5,54 Z" android:fillColor="#FFFFFFFF" />
+</vector>
