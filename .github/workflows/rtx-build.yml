@@ -1,6 +1,6 @@
 name: Build DiPlay RTX APK
 
-# Builds DiPlay with the TVS RTX knob mode as a debug APK
+# Builds DiPlay with the TVS RTX knob mode as a CarPlay-capable debug APK
 # (package com.shihab.diplay.hudtest, installs next to the official DiPlay).
 
 on:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -55,12 +55,30 @@ jobs:
             echo "Using the cached signing key"
           fi
 
-      # Source-only build: proves the code compiles. It has no CarPlay accessory identity,
-      # so it cannot connect to an iPhone yet.
-      - name: Build debug APK (source only)
+      # Source builds carry no CarPlay accessory identity. Take it from the official DiPlay
+      # release APK at build time, outside the repository; it is never committed.
+      # Keep this repository private: the built APK contains that identity.
+      - name: Fetch CarPlay identity from the official DiPlay release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/official" "$RUNNER_TEMP/runtime-assets/offline-mfi"
+          gh release download -R shihabal3amri/DiPlay --pattern '*.apk' -D "$RUNNER_TEMP/official"
+          found=""
+          for apk in "$RUNNER_TEMP"/official/*.apk; do
+            if unzip -l "$apk" | grep -q 'assets/offline-mfi/identity.pk8'; then found="$apk"; break; fi
+          done
+          if [ -z "$found" ]; then echo "No official APK with the CarPlay identity found"; exit 1; fi
+          echo "Identity taken from $(basename "$found")"
+          unzip -q "$found" 'assets/offline-mfi/identity.pk8' 'assets/offline-mfi/certificate.p7b' -d "$RUNNER_TEMP/extract"
+          cp "$RUNNER_TEMP"/extract/assets/offline-mfi/* "$RUNNER_TEMP/runtime-assets/offline-mfi/"
+          echo "DIPLAY_AUTH_ASSETS_DIR=$RUNNER_TEMP/runtime-assets" >> "$GITHUB_ENV"
+
+      - name: Build CarPlay-capable debug APK
         run: |
           chmod +x gradlew
-          ./gradlew :mobile:assembleDebug --stacktrace
+          ./gradlew :mobile:assembleStandaloneDebug --stacktrace
           cp mobile/build/outputs/apk/debug/mobile-debug.apk DiPlay-RTX.apk
 
       - uses: actions/upload-artifact@v4
@@ -68,3 +86,17 @@ jobs:
           name: DiPlay-RTX-apk
           path: DiPlay-RTX.apk
           retention-days: 14
+
+      # Releases of a private repository are visible only to people with access to it.
+      - name: Publish private release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event.repository.private }}" != "true" ]; then
+            echo "Repository is public: not publishing a release with the CarPlay identity"; exit 0
+          fi
+          TAG="rtx-build-${{ github.run_number }}"
+          gh release create "$TAG" DiPlay-RTX.apk \
+            --title "DiPlay RTX (build ${{ github.run_number }})" \
+            --notes "DiPlay with TVS RTX knob mode. Installs next to the official DiPlay as a separate app." \
+            --latest

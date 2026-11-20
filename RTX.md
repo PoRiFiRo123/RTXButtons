@@ -18,8 +18,8 @@ The change is in `common/src/main/java/com/shilapi/xcertplay/RtxKnobMode.kt`, ca
 
 ## Build
 
-GitHub Actions (`.github/workflows/rtx-build.yml`) builds a source-only debug APK on every push to `main`, to check the code compiles. The APK installs as `com.shihab.diplay.hudtest`, next to the official DiPlay.
+GitHub Actions (`.github/workflows/rtx-build.yml`) builds `DiPlay-RTX.apk` on every push to `main` and publishes it as a release. The APK installs as `com.shihab.diplay.hudtest`, next to the official DiPlay.
 
-Source builds carry no CarPlay accessory identity, so this APK cannot connect to an iPhone on its own. See DiPlay's `docs/BUILD.md` ("Build a standalone car-test APK") for adding the runtime identity in a private build. Never commit identity files.
+Source builds carry no CarPlay accessory identity. The workflow takes it from the official DiPlay release APK during the build; it is never committed. The built APK contains that identity, so **keep this repository private**. The workflow skips the release if the repository is public.
 
 The earlier standalone RTX Buttons app is on the `rtx-buttons-app` branch.
