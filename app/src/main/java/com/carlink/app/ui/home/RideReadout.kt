@@ -60,11 +60,11 @@ internal fun RideReadout(side: Dp, small: Boolean) {
     fun Dp.asSp() = with(density) { this@asSp.toSp() }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(speed?.roundToInt()?.toString() ?: stringResource(R.string.carlink_ride_speed_waiting),
-            style = MaterialTheme.typography.displayLarge.tabular().copy(fontSize = (side * 0.22f).asSp(),
-                lineHeight = (side * 0.25f).asSp()),
+            style = MaterialTheme.typography.displayLarge.tabular().copy(fontSize = (side * 0.40f).asSp(),
+                lineHeight = (side * 0.44f).asSp()),
             color = scheme.onSurface, maxLines = 1)
         Text(stringResource(R.string.carlink_ride_speed_unit),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = (side * 0.065f).asSp()),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = (side * 0.10f).asSp()),
             color = scheme.onSurfaceVariant, maxLines = 1)
         val details = buildList {
             add(time)
@@ -73,7 +73,7 @@ internal fun RideReadout(side: Dp, small: Boolean) {
         }
         Spacer(Modifier.height(side * 0.02f))
         Text(details.joinToString(" · "), textAlign = TextAlign.Center, maxLines = 1,
-            style = MaterialTheme.typography.titleSmall.tabular().copy(fontSize = (side * 0.058f).asSp()),
+            style = MaterialTheme.typography.titleSmall.tabular().copy(fontSize = (side * 0.075f).asSp()),
             color = when (guard.heat) {
                 RideGuard.Heat.CRITICAL -> scheme.error
                 RideGuard.Heat.HOT -> colors.warning
