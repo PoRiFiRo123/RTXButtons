@@ -150,16 +150,22 @@ jobs:
         with:
           packages: platform-tools platforms;android-37.0 platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358 ndk;29.0.14206865
       - uses: gradle/actions/setup-gradle@v4
+      # Only the screens MotoPlay changed, at car and phone size: the full gallery (1000+ images)
+      # runs the runner out of memory.
       - name: Record the gallery
         run: |
           chmod +x gradlew
-          ./gradlew :app:recordScreenshots
+          ./gradlew --no-daemon -Dorg.gradle.workers.max=2 :app:recordScreenshots \
+            "-Pcarlink.only=(home_ready|home_connected|settings_car).*(car-landscape_dark|phone-portrait_dark|phone-portrait_light)"
       - name: Push to ci-screenshots
         run: |
           set -e
           out="$RUNNER_TEMP/shots"
           mkdir -p "$out"
-          cp -r docs/screenshots "$out/"
+          git status --porcelain docs/screenshots | awk '{print $2}' | while read f; do
+            [ -f "$f" ] && cp "$f" "$out/"
+          done
+          ls "$out" | head -50
           cd "$out"
           git init -q -b ci-screenshots
           git config user.name "MotoPlay CI"

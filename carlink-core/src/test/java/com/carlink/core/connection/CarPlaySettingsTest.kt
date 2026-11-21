@@ -113,7 +113,7 @@ class CarPlaySettingsTest {
         assertFalse(generic.integrations)
         assertFalse(generic.navigationOutput)
         assertTrue(generic.forceBydExtrasOff)
-        assertEquals("CarLink", generic.oemLabel)
+        assertEquals("MotoPlay", generic.oemLabel)
         val byd = map(UnifiedSettings(bydDirections = true), profile = VehicleProfile.BYD_DILINK).vehicle
         assertTrue(byd.integrations)
         assertTrue(byd.navigationOutput)
@@ -141,7 +141,7 @@ class CarPlaySettingsTest {
         assertFalse(BydOutputSettings.batteryToIphone(app))
         assertFalse(AirPlayPersistence.loadClusterMapEnabled(app))
         assertFalse(CarPlayHostIntegration.vehicleIntegrations)
-        assertEquals("CarLink", AirPlayPersistence.loadOemLabel(app))
+        assertEquals("MotoPlay", AirPlayPersistence.loadOemLabel(app))
     }
 
     @Test fun clearedSameWifiDetailsAreClearedInDiPlay() {
@@ -155,7 +155,7 @@ class CarPlaySettingsTest {
         AirPlayPersistence.saveOemLabel(app, "Volvo")
         CarPlaySettingsPolicy.apply(app, map())
         assertEquals("Volvo", AirPlayPersistence.loadOemLabel(app))
-        AirPlayPersistence.saveOemLabel(app, "CarLink")
+        AirPlayPersistence.saveOemLabel(app, "MotoPlay")
         CarPlaySettingsPolicy.apply(app, map(profile = VehicleProfile.BYD_DILINK))
         assertEquals("BYD", AirPlayPersistence.loadOemLabel(app))
         assertTrue(CarPlayHostIntegration.vehicleIntegrations)
