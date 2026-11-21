@@ -37,6 +37,7 @@ import com.carlink.core.settings.UnifiedSettingsStore
 import com.carlink.app.ui.HomeActivity
 import com.carlink.app.ui.switcher.SwitchPrompt
 import com.carlink.app.ui.switcher.SwitcherActions
+import com.carlink.app.ui.switcher.StopBubble
 import com.carlink.app.ui.switcher.SwitcherBubble
 import com.carlink.app.ui.switcher.SwitcherOverlay
 import com.carlink.app.ui.switcher.SwitcherPage
@@ -72,6 +73,8 @@ object SwitcherController {
     private const val PREFS = "carlink_switcher"
     private const val IDLE_FADE_MS = 4_000L
     private const val IDLE_ALPHA = 0.4f
+    /** How long the Stop button stays armed after its first tap. */
+    private const val STOP_CONFIRM_MS = 3_000L
     /** How long "Switching…" stays up after the new session was requested. */
     private const val SWITCH_LINGER_MS = 1_500L
 
@@ -87,6 +90,10 @@ object SwitcherController {
     private var connectedSince: Long? = null
 
     private var bubble: BubbleWindow? = null
+    /** MotoPlay: the Stop button beside the bubble, and whether its first tap armed it. */
+    private var stopButton: BubbleWindow? = null
+    private var stopArmed by mutableStateOf(false)
+    private val disarmStop = Runnable { stopArmed = false }
     private var panel: PanelWindow? = null
     private var phones: PhonesRepository? = null
     private var phonesJob: Job? = null
@@ -108,7 +115,10 @@ object SwitcherController {
     private val windowManager: WindowManager by lazy { windowContext.getSystemService(WindowManager::class.java) }
     private val preferences by lazy { UiPreferences(app) }
 
-    private val fade = Runnable { bubble?.animate()?.alpha(IDLE_ALPHA)?.setDuration(350)?.start() }
+    private val fade = Runnable {
+        bubble?.animate()?.alpha(IDLE_ALPHA)?.setDuration(350)?.start()
+        stopButton?.animate()?.alpha(IDLE_ALPHA)?.setDuration(350)?.start()
+    }
 
     /** Main process, from Application.onCreate. */
     fun install(application: Application) {
@@ -221,6 +231,7 @@ object SwitcherController {
             return
         }
         bubble = view
+        showStopButton(geometry, placement)
         wake()
     }
 
@@ -228,16 +239,78 @@ object SwitcherController {
         main.removeCallbacks(fade)
         bubble?.remove()
         bubble = null
+        removeStopButton()
+    }
+
+    // ---- MotoPlay: Stop button ----------------------------------------------------------------
+
+    private fun showStopButton(geometry: BubbleGeometry, placement: BubblePlacement) {
+        if (stopButton != null) return
+        val (x, y) = stopPosition(geometry, placement.x, placement.y)
+        val view = BubbleWindow(themedContext(), windowManager, geometry.bubble,
+            BubblePlacement(placement.edge, x, y), stopCallbacks) {
+            Themed { StopBubble(stopArmed) }
+        }
+        view.contentDescription = app.getString(R.string.carlink_switcher_stop)
+        runCatching { view.show() }.onFailure {
+            Log.w(TAG, "cannot add the stop button", it)
+            return
+        }
+        stopButton = view
+    }
+
+    private fun removeStopButton() {
+        main.removeCallbacks(disarmStop)
+        stopArmed = false
+        stopButton?.remove()
+        stopButton = null
+    }
+
+    /** Just below the bubble on the same edge, or just above it when the bubble sits low. */
+    private fun stopPosition(geometry: BubbleGeometry, bubbleX: Int, bubbleY: Int): Pair<Int, Int> {
+        val gap = geometry.margin / 2
+        val below = bubbleY + geometry.bubble + gap
+        val lowest = geometry.screenHeight - geometry.insets.bottom - geometry.margin - geometry.bubble
+        return bubbleX to (if (below <= lowest) below else bubbleY - geometry.bubble - gap)
+    }
+
+    private fun followBubble(x: Int, y: Int) {
+        val (sx, sy) = stopPosition(geometry(), x, y)
+        stopButton?.moveTo(sx, sy)
+    }
+
+    private val stopCallbacks = object : BubbleWindow.Callbacks {
+        override fun onTap() {
+            main.removeCallbacks(disarmStop)
+            if (stopArmed) {
+                stopArmed = false
+                Log.i(TAG, "stop button: stopping the session")
+                com.carlink.core.diagnostics.EventLog.add("Switcher", "stop button pressed")
+                closePanel()
+                Connection.get(app).disconnect()
+            } else {
+                stopArmed = true
+                main.postDelayed(disarmStop, STOP_CONFIRM_MS)
+            }
+            wake()
+        }
+        override fun onTouchStart() = wake()
+        // The Stop button follows the bubble and is not dragged on its own.
+        override fun onDrag(x: Int, y: Int): Pair<Int, Int> =
+            stopButton?.let { it.params.x to it.params.y } ?: (x to y)
+        override fun onRelease(x: Int, y: Int) = Unit
     }
 
     private val bubbleCallbacks = object : BubbleWindow.Callbacks {
         override fun onTap() = openPanel()
         override fun onTouchStart() = wake()
-        override fun onDrag(x: Int, y: Int): Pair<Int, Int> = geometry().clampDrag(x, y)
+        override fun onDrag(x: Int, y: Int): Pair<Int, Int> =
+            geometry().clampDrag(x, y).also { (dx, dy) -> followBubble(dx, dy) }
         override fun onRelease(x: Int, y: Int) {
             val geometry = geometry()
             val placement = geometry.snap(x, y)
             bubble?.moveTo(placement.x, placement.y)
+            followBubble(placement.x, placement.y)
             store(geometry, placement)
             wake()
         }
@@ -248,6 +321,7 @@ object SwitcherController {
         val view = bubble ?: return
         view.animate().cancel()
         view.alpha = 1f
+        stopButton?.let { it.animate().cancel(); it.alpha = 1f }
         main.removeCallbacks(fade)
         main.postDelayed(fade, IDLE_FADE_MS)
     }
@@ -257,6 +331,7 @@ object SwitcherController {
         val geometry = geometry()
         val placement = restore(geometry)
         view.moveTo(placement.x, placement.y)
+        followBubble(placement.x, placement.y)
         if (panel != null) safeInsets = geometry.insets
     }
 

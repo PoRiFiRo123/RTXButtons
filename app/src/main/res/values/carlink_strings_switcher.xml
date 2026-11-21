@@ -3,6 +3,10 @@
     <!-- Floating switcher: the bubble over CarPlay / Android Auto and the panel it opens. -->
     <string name="carlink_switcher_bubble">MotoPlay switcher</string>
     <string name="carlink_switcher_bubble_action">Open phone switcher</string>
+    <!-- MotoPlay: the Stop button next to the bubble (tap twice) -->
+    <string name="carlink_switcher_stop">Stop CarPlay or Android Auto</string>
+    <string name="carlink_switcher_stop_action">Tap twice to stop</string>
+    <string name="carlink_switcher_stop_confirm">Stop?</string>
     <!-- %1$s: time connected, e.g. 12:04 -->
     <string name="carlink_switcher_connected_for">Connected · %1$s</string>
     <string name="carlink_switcher_switch_title">Switch phone</string>

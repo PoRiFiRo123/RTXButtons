@@ -23,6 +23,7 @@ import java.io.File
  * - Play/Pause once: select
  * - Play/Pause twice quickly: back
  * - Play/Pause three times quickly: Android Auto home
+ * - Play/Pause four or more times quickly: stop Android Auto (MotoPlay's [STOP_ACTION] receiver)
  *
  * The rotary keycode (65536) is always announced in service discovery ([KeyCode.supported]), and
  * [AapTransport.send] turns SOFT_LEFT/SOFT_RIGHT into a scroll-wheel step.
@@ -37,6 +38,10 @@ internal object RtxKnobAa {
     private val handler = Handler(Looper.getMainLooper())
     private var presses = 0
     private var pressManager: CommManager? = null
+    private var pressContext: Context? = null
+
+    /** Same action as the CarPlay engine's RtxKnobMode.STOP_ACTION; MotoPlay's main process ends the session. */
+    private const val STOP_ACTION = "com.carlink.motoplay.RTX_STOP"
     private val finish = Runnable { finishPresses() }
 
     private fun enabled(context: Context): Boolean = !File(context.filesDir, OFF_MARKER).exists()
@@ -52,7 +57,10 @@ internal object RtxKnobAa {
             KeyEvent.KEYCODE_MEDIA_NEXT -> handler.post { click(commManager, KeyEvent.KEYCODE_SOFT_RIGHT, "forward") }
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> handler.post { click(commManager, KeyEvent.KEYCODE_SOFT_LEFT, "back") }
             KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE,
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> handler.post { countPress(commManager) }
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> {
+                val appContext = context.applicationContext
+                handler.post { pressContext = appContext; countPress(commManager) }
+            }
             else -> return false
         }
         return true
@@ -82,7 +90,11 @@ internal object RtxKnobAa {
         when (count) {
             1 -> click(commManager, KeyEvent.KEYCODE_DPAD_CENTER, "select")
             2 -> click(commManager, KeyEvent.KEYCODE_BACK, "back (2 presses)")
-            else -> click(commManager, KeyEvent.KEYCODE_HOME, "home ($count presses)")
+            3 -> click(commManager, KeyEvent.KEYCODE_HOME, "home (3 presses)")
+            else -> pressContext?.let { context ->
+                context.sendBroadcast(android.content.Intent(STOP_ACTION).setPackage(context.packageName))
+                AppLog.i("RtxKnob: stop requested ($count presses)")
+            }
         }
     }
 }

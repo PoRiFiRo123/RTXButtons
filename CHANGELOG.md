@@ -4,6 +4,14 @@ CarLink's releases, newest first. Versions follow `major.minor.patch`; each one 
 [GitHub](https://github.com/F-e-n-y-x/CarLink/releases) with its APK. The text under each version
 is what the in-app update popup shows.
 
+## [Unreleased]
+
+- MotoPlay: Stop button beside the switcher bubble over CarPlay and Android Auto (tap twice).
+- MotoPlay: RTX bike buttons, Play/Pause four times stops the session.
+- MotoPlay: Liquid Glass (Haze 2 Glass) on MotoPlay's own screens.
+- MotoPlay: Settings › Car › Bike, start and stop with the bike's Bluetooth; heat and battery guard.
+- MotoPlay: riding dashboard (speed, time, battery, temperature) in Home's dial while idle.
+
 ## [1.0.17] - 2026-11-18
 
 - New: Connection method › Head unit server, a backup for wireless Android Auto when Bluetooth or

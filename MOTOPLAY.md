@@ -15,7 +15,15 @@ Nishit's personal build of [CarLink](https://github.com/F-e-n-y-x/CarLink) (AGPL
 | Play/Pause twice quickly | Back |
 | Play/Pause three times quickly | Home screen |
 
+| Play/Pause four times quickly | Stop CarPlay or Android Auto |
+
 During a call the keys work as usual. Switch it off in **Settings → Car → RTX bike buttons control the screen** to use the buttons for music.
+
+- **Stop button over CarPlay and Android Auto**: a red Stop bubble rides under the switcher bubble. Tap once to arm it ("Stop?"), tap again within 3 seconds to stop.
+- **Liquid Glass**: MotoPlay's own screens use real refraction and blur (Haze 2 Glass) over a soft colour canvas. Never over the projected picture; lite rendering keeps the flat look.
+- **Bike** group in Settings → Car: pick the bike's Bluetooth; MotoPlay opens and connects your last phone when the bike turns on, and stops when it has been off for 20 seconds.
+- **Heat and battery guard**: notifications when the phone gets hot (offers a lighter picture or Stop) or the battery runs low off the charger.
+- **Riding dashboard**: Home's dial shows GPS speed, the time, battery and phone temperature while no phone is connected.
 
 Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/.../aap/RtxKnobAa.kt` (Android Auto), `app/.../settings/RtxKnobSetting.kt` (the switch). Rows in `docs/VENDOR_CHANGES.md`.
 

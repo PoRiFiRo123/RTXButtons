@@ -296,6 +296,8 @@ private fun CarEssentials(ui: SettingsUi, openSheet: (String) -> Unit) {
             description = stringResource(R.string.carlink_settings_rtx_knob_detail),
             icon = R.drawable.carlink_ic_search_hands_free)
     }
+    // MotoPlay: the bike's Bluetooth, start/stop with it, and the heat and battery guard.
+    MotoPlayBikeGroup()
 }
 
 @Composable

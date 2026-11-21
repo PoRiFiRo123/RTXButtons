@@ -166,6 +166,32 @@ fun SwitcherBubble(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * MotoPlay: the always-visible Stop button that rides next to the switcher bubble over CarPlay and
+ * Android Auto. The first tap arms it ([confirming]: red, "Stop?"), a second tap within a few
+ * seconds stops the session, so a bump on the road never ends it by accident.
+ */
+@Composable
+fun StopBubble(confirming: Boolean, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .fillMaxSize()
+            .clip(CircleShape)
+            .background(if (confirming) scheme.error else scheme.surfaceContainerHigh.copy(alpha = 0.86f))
+            .border(com.carlink.app.ui.premium.glassBorder(), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (confirming) {
+            Text(stringResource(R.string.carlink_switcher_stop_confirm), color = scheme.onError,
+                style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        } else {
+            Icon(painterResource(R.drawable.carlink_ic_stop_circle), contentDescription = null,
+                tint = scheme.error, modifier = Modifier.fillMaxSize(0.55f))
+        }
+    }
+}
+
 /** The open switcher: a scrim (tap to close) and the panel docked on the bubble's side. */
 @Composable
 fun SwitcherOverlay(ui: SwitcherUi, actions: SwitcherActions, modifier: Modifier = Modifier) {

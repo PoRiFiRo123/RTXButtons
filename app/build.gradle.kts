@@ -223,6 +223,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    // MotoPlay: Liquid Glass (backdrop blur and refraction on MotoPlay's own screens).
+    implementation(libs.haze)
+    implementation(libs.haze.glass)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation("androidx.lifecycle:lifecycle-runtime-compose:${libs.versions.lifecycleRuntimeKtx.get()}")
     // Hands the APK's baseline profile to ART on a sideloaded install (no Play Store to do it);

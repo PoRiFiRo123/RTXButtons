@@ -73,6 +73,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carlink.app.R
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.carlink.app.ui.theme.CarLinkTokens
 import com.carlink.app.ui.theme.LocalLiteRendering
 import com.carlink.app.ui.theme.LocalReduceMotion
@@ -103,14 +105,24 @@ fun Atmosphere(modifier: Modifier = Modifier, glow: Color = Color.Transparent, g
     }
     val animatedGlow = animateColorAsState(glow, tween(if (LocalReduceMotion.current) 0 else 600), label = "glow")
     val noise = rememberNoise()
-    val floorColor = if (base.luminance() < 0.5f) Color.Black.copy(alpha = 0.45f) else colors.atmosphereFill
-    Box(
-        modifier
-            .background(base)
-            .atmosphere(colors.atmosphereLight, colors.atmosphereFill, animatedGlow, glowCenter, glowRadius, lightCenter,
-                if (floor) floorColor else Color.Transparent, noise),
-        content = content,
-    )
+    val dark = base.luminance() < 0.5f
+    val floorColor = if (dark) Color.Black.copy(alpha = 0.45f) else colors.atmosphereFill
+    // MotoPlay: two soft colour fields under the glass, so Liquid Glass has something to refract.
+    val scheme = MaterialTheme.colorScheme
+    val aurora = listOf(scheme.primary.copy(alpha = if (dark) 0.22f else 0.14f),
+        scheme.tertiary.copy(alpha = if (dark) 0.18f else 0.12f))
+    // MotoPlay: the canvas is captured as the Liquid Glass backdrop (LiquidGlass.kt) for the glass above it.
+    val backdrop = rememberHazeState()
+    Box(modifier.background(base)) {
+        Spacer(
+            Modifier
+                .matchParentSize()
+                .atmosphere(colors.atmosphereLight, colors.atmosphereFill, animatedGlow, glowCenter, glowRadius, lightCenter,
+                    if (floor) floorColor else Color.Transparent, noise, aurora)
+                .hazeSource(backdrop),
+        )
+        CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { this@Box.content() }
+    }
 }
 
 /**
@@ -118,7 +130,7 @@ fun Atmosphere(modifier: Modifier = Modifier, glow: Color = Color.Transparent, g
  * read inside the cache block, so its 600 ms change rebuilds them without recomposing the screen.
  */
 private fun Modifier.atmosphere(light: Color, fill: Color, glowState: State<Color>, glowCenter: Offset, glowRadius: Float?,
-                                lightCenter: Offset, floor: Color, noise: ImageBitmap) =
+                                lightCenter: Offset, floor: Color, noise: ImageBitmap, aurora: List<Color> = emptyList()) =
     drawWithCache {
         val diagonal = kotlin.math.hypot(size.width, size.height)
         // The single key light, like a cabin light on graphite.
@@ -141,9 +153,15 @@ private fun Modifier.atmosphere(light: Color, fill: Color, glowState: State<Colo
             Brush.verticalGradient(listOf(floor.copy(alpha = 0f), floor), startY = size.height * 0.5f, endY = size.height)
         } else null
         val grain = ShaderBrush(ImageShader(noise, TileMode.Repeated, TileMode.Repeated))
+        // MotoPlay: aurora fields, top-end and bottom-start, for the glass to bend.
+        val auroraBrushes = aurora.mapIndexed { index, color ->
+            val center = if (index == 0) Offset(size.width * 0.85f, size.height * 0.12f) else Offset(size.width * 0.1f, size.height * 0.9f)
+            Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = center, radius = diagonal * 0.45f)
+        }
         onDrawBehind {
             drawRect(key)
             drawRect(depth)
+            auroraBrushes.forEach { drawRect(it) }
             stateLight?.let { drawRect(it) }
             ground?.let { drawRect(it) }
             drawRect(grain, alpha = 0.035f)
@@ -175,6 +193,7 @@ fun GlassCard(
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier
+            .liquidGlass(shape)
             .clip(shape)
             .background(if (pressed) colors.glassFillPressed else colors.glassFill)
             .border(glassBorder(), shape)

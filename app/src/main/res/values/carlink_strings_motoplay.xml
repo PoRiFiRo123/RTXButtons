@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MotoPlay additions: bike link, heat and battery guard, riding dashboard. English only. -->
+<resources>
+    <!-- Settings → Car → Bike -->
+    <string name="carlink_settings_group_bike">Bike</string>
+    <string name="carlink_settings_bike">Your bike</string>
+    <string name="carlink_settings_bike_detail">The bike\'s Bluetooth, for starting and stopping with the ignition.</string>
+    <string name="carlink_settings_bike_pick_title">Choose your bike</string>
+    <string name="carlink_settings_bike_pick_body">Pick the bike\'s Bluetooth from the devices this phone is paired with (for a TVS RTX, the cluster\'s name).</string>
+    <string name="carlink_settings_bike_none">No bike</string>
+    <string name="carlink_settings_bike_empty">No paired devices found. Pair the bike in Bluetooth settings, and allow MotoPlay to use Bluetooth.</string>
+    <string name="carlink_settings_bike_auto">Start and stop with the bike</string>
+    <string name="carlink_settings_bike_auto_detail">When the bike turns on, MotoPlay opens and connects your last phone. When it stays off for 20 seconds, MotoPlay stops.</string>
+    <string name="carlink_settings_guard">Heat and battery guard</string>
+    <string name="carlink_settings_guard_detail">Warns when the phone gets hot in the sun or its battery runs low, and offers a lighter picture or stopping.</string>
+
+    <!-- Heat and battery guard notifications -->
+    <string name="carlink_guard_channel">Heat and battery warnings</string>
+    <string name="carlink_guard_degrees">%1$.0f °C</string>
+    <string name="carlink_guard_hot_title">The phone is getting hot</string>
+    <string name="carlink_guard_hot_body">Battery at %1$s. Shade the phone, or use a lighter picture to cut the load.</string>
+    <string name="carlink_guard_critical_title">The phone is too hot</string>
+    <string name="carlink_guard_critical_body">Battery at %1$s. Android may slow down or close apps. Stop and let it cool.</string>
+    <string name="carlink_guard_action_light">Lighter picture</string>
+    <string name="carlink_guard_action_stop">Stop</string>
+    <string name="carlink_guard_battery_title">Battery at %1$d%%</string>
+    <string name="carlink_guard_battery_body">Plug the phone into the bike\'s USB charger to keep riding with CarPlay or Android Auto.</string>
+
+    <!-- Riding dashboard on Home -->
+    <string name="carlink_ride_speed_unit">km/h</string>
+    <string name="carlink_ride_speed_waiting">GPS…</string>
+    <string name="carlink_ride_battery">Battery</string>
+    <string name="carlink_ride_charging">Charging</string>
+    <string name="carlink_ride_temperature">Phone</string>
+    <string name="carlink_ride_hot">Hot</string>
+</resources>

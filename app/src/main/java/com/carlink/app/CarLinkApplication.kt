@@ -39,6 +39,8 @@ class CarLinkApplication : App() {
             com.carlink.app.ui.applyScreenType(com.carlink.app.ui.UiPreferences(this).uiProfileMode)
             // The floating switcher over CarPlay / Android Auto (and the USB switch prompt).
             com.carlink.app.switcher.SwitcherController.install(this)
+            // MotoPlay: heat and battery guard for the phone on the bike.
+            com.carlink.app.settings.RideGuard.install(this)
         }
     }
 

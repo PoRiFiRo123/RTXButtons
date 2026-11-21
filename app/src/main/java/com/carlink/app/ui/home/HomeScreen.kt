@@ -562,12 +562,14 @@ private fun HomeDial(mode: HomeMode, ui: HomeUi, modifier: Modifier) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(side * 0.05f)) {
                     when (state) {
-                        HomeMode.READY_EMPTY, HomeMode.PERMISSION -> CarLinkMark(Modifier.size(glyph))
+                        HomeMode.PERMISSION -> CarLinkMark(Modifier.size(glyph))
+                        // MotoPlay: the riding dashboard (speed, time, battery) while no phone is connected.
+                        HomeMode.READY_EMPTY, HomeMode.READY_PHONE -> RideReadout(side, small)
                         HomeMode.BLUETOOTH_OFF -> Icon(painterResource(R.drawable.carlink_ic_bluetooth_disabled), null,
                             Modifier.size(glyph), tint = colors.warning)
                         HomeMode.CABLE_ONLY -> Icon(painterResource(R.drawable.carlink_ic_usb), null, Modifier.size(glyph),
                             tint = scheme.onSurface)
-                        HomeMode.READY_PHONE, HomeMode.CONNECTING, HomeMode.NOT_ANSWERING -> Icon(painterResource(phoneIcon(kind)),
+                        HomeMode.CONNECTING, HomeMode.NOT_ANSWERING -> Icon(painterResource(phoneIcon(kind)),
                             null, Modifier.size(glyph), tint = when (state) {
                                 HomeMode.CONNECTING -> scheme.primary
                                 HomeMode.NOT_ANSWERING -> colors.warning

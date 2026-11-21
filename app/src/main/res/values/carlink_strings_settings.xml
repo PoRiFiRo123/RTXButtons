@@ -319,5 +319,5 @@
     <string name="carlink_restore_error_ok">OK</string>
     <!-- MotoPlay: TVS RTX handlebar buttons -->
     <string name="carlink_settings_rtx_knob">RTX bike buttons control the screen</string>
-    <string name="carlink_settings_rtx_knob_detail">Hold Next or Previous on the bike to move the highlight in CarPlay or Android Auto. Hold Play/Pause to select, twice quickly to go back, three times for the home screen. Turn off to use the buttons for music. During calls the buttons work as usual.</string>
+    <string name="carlink_settings_rtx_knob_detail">Hold Next or Previous on the bike to move the highlight in CarPlay or Android Auto. Hold Play/Pause to select, twice quickly to go back, three times for the home screen, four times to stop. Turn off to use the buttons for music. During calls the buttons work as usual.</string>
 </resources>

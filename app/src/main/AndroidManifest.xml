@@ -75,6 +75,35 @@
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
 
+        <!-- MotoPlay: the RTX's "Play/Pause four times" stop request from either engine (RtxStopReceiver). -->
+        <receiver
+            android:name=".settings.RtxStopReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.carlink.motoplay.RTX_STOP" />
+            </intent-filter>
+        </receiver>
+
+        <!-- MotoPlay: start and stop with the bike's Bluetooth (BikeLink). -->
+        <receiver
+            android:name=".settings.BikeLinkReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- MotoPlay: the heat notification's buttons (RideGuard). -->
+        <receiver
+            android:name=".settings.RideGuardReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.carlink.motoplay.LIGHT_PICTURE" />
+                <action android:name="com.carlink.motoplay.GUARD_STOP" />
+            </intent-filter>
+        </receiver>
+
         <!-- Shares Diagnostics' connection log (cache/shared only); independent of the engines' providers. -->
         <provider
             android:name=".diagnostics.CarLinkFileProvider"

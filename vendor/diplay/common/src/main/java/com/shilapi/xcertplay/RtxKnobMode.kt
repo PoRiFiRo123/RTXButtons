@@ -20,6 +20,7 @@ import com.shilapi.xcertplay.orchestration.CarPlayController
  * - Play/Pause once: select
  * - Play/Pause twice quickly: back
  * - Play/Pause three times quickly: CarPlay home
+ * - Play/Pause four or more times quickly: stop CarPlay (MotoPlay's [STOP_ACTION] receiver)
  *
  * During a call the keys keep their normal meaning, so answering and hanging up still work.
  * MotoPlay's settings turn it off by creating [OFF_MARKER] in the app's files directory, a check
@@ -36,6 +37,10 @@ internal object RtxKnobMode {
     private val handler = Handler(Looper.getMainLooper())
     private var presses = 0
     private var pressController: CarPlayController? = null
+    private var pressContext: Context? = null
+
+    /** Broadcast to MotoPlay's main process, which ends the session; shared with the Android Auto engine. */
+    const val STOP_ACTION = "com.carlink.motoplay.RTX_STOP"
     private val finish = Runnable { finishPresses() }
 
     fun enabled(context: Context): Boolean = !java.io.File(context.filesDir, OFF_MARKER).exists()
@@ -49,8 +54,10 @@ internal object RtxKnobMode {
         when (index) {
             CarPlayMediaButton.NEXT -> handler.post { rotate(controller, 1) }
             CarPlayMediaButton.PREVIOUS -> handler.post { rotate(controller, -1) }
-            CarPlayMediaButton.PLAY, CarPlayMediaButton.PAUSE, CarPlayMediaButton.PLAY_PAUSE ->
-                handler.post { countPress(controller) }
+            CarPlayMediaButton.PLAY, CarPlayMediaButton.PAUSE, CarPlayMediaButton.PLAY_PAUSE -> {
+                val appContext = context.applicationContext
+                handler.post { pressContext = appContext; countPress(controller) }
+            }
             else -> return false
         }
         return true
@@ -74,6 +81,12 @@ internal object RtxKnobMode {
         val count = presses
         presses = 0
         pressController = null
+        if (count >= 4) {
+            val context = pressContext ?: return
+            context.sendBroadcast(android.content.Intent(STOP_ACTION).setPackage(context.packageName))
+            note("stop requested ($count presses)")
+            return
+        }
         val (name, state) = when (count) {
             1 -> "select" to AirPlayKnobState(select = true)
             2 -> "back" to AirPlayKnobState(back = true)
