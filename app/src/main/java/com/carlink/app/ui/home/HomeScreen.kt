@@ -585,8 +585,9 @@ private fun HomeDial(mode: HomeMode, ui: HomeUi, modifier: Modifier) {
                         HomeMode.FAILED -> Icon(painterResource(R.drawable.carlink_ic_error_filled), null, Modifier.size(glyph),
                             tint = scheme.error)
                     }
+                    // MotoPlay: the ready dial is the ride readout; the hero already names the phone.
                     val showEngine = engine != null && state != HomeMode.READY_EMPTY && state != HomeMode.PERMISSION &&
-                        state != HomeMode.BLUETOOTH_OFF
+                        state != HomeMode.BLUETOOTH_OFF && state != HomeMode.READY_PHONE
                     if (showEngine) {
                         Text(engine!!, style = caption, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
                     }

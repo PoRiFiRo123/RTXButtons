@@ -28,7 +28,7 @@
 
     <!-- Riding dashboard on Home -->
     <string name="carlink_ride_speed_unit">km/h</string>
-    <string name="carlink_ride_speed_waiting">GPS…</string>
+    <string name="carlink_ride_speed_waiting">--</string>
     <string name="carlink_ride_battery">Battery</string>
     <string name="carlink_ride_charging">Charging</string>
     <string name="carlink_ride_temperature">Phone</string>

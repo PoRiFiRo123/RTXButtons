@@ -8,9 +8,9 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -53,26 +55,30 @@ internal fun RideReadout(side: Dp, small: Boolean) {
     val context = LocalContext.current
     val time = remember(now) { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(now)) }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(side * 0.01f)) {
+    // Sized from the dial, not the theme: the car profile's display type is too big for the disc.
+    val density = LocalDensity.current
+    fun Dp.asSp() = with(density) { this@asSp.toSp() }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(speed?.roundToInt()?.toString() ?: stringResource(R.string.carlink_ride_speed_waiting),
-            style = (if (small) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge).tabular(),
+            style = MaterialTheme.typography.displayLarge.tabular().copy(fontSize = (side * 0.22f).asSp(),
+                lineHeight = (side * 0.25f).asSp()),
             color = scheme.onSurface, maxLines = 1)
-        Text(stringResource(R.string.carlink_ride_speed_unit), style = MaterialTheme.typography.labelLarge,
+        Text(stringResource(R.string.carlink_ride_speed_unit),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = (side * 0.065f).asSp()),
             color = scheme.onSurfaceVariant, maxLines = 1)
         val details = buildList {
             add(time)
             guard.batteryPercent?.let { add(if (guard.charging) "$it% ⚡" else "$it%") }
-            guard.temperatureC?.let { add(context.getString(R.string.carlink_guard_degrees, it)) }
+            if (!small) guard.temperatureC?.let { add(context.getString(R.string.carlink_guard_degrees, it)) }
         }
-        Row {
-            Text(details.joinToString("  ·  "), textAlign = TextAlign.Center, maxLines = 1,
-                style = (if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall).tabular(),
-                color = when (guard.heat) {
-                    RideGuard.Heat.CRITICAL -> scheme.error
-                    RideGuard.Heat.HOT -> colors.warning
-                    RideGuard.Heat.NORMAL -> scheme.onSurfaceVariant
-                })
-        }
+        Spacer(Modifier.height(side * 0.02f))
+        Text(details.joinToString(" · "), textAlign = TextAlign.Center, maxLines = 1,
+            style = MaterialTheme.typography.titleSmall.tabular().copy(fontSize = (side * 0.058f).asSp()),
+            color = when (guard.heat) {
+                RideGuard.Heat.CRITICAL -> scheme.error
+                RideGuard.Heat.HOT -> colors.warning
+                RideGuard.Heat.NORMAL -> scheme.onSurfaceVariant
+            })
     }
 }
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -36,7 +37,9 @@ fun Modifier.liquidGlass(shape: Shape): Modifier {
             shape(rounded)
             // A whisper of white so the glass reads on the dark canvas without hiding the refraction.
             tint(Color.White.copy(alpha = 0.06f))
-            specularIntensity(0.6f)
+            // A soft top-lit highlight; Glass's default centre light left bright glints mid-surface.
+            specularIntensity(0.3f)
+            lightPosition(Alignment.TopCenter)
         }
     }
     return this.hazeGlass(input = HazeInput.Sources(backdrop), style = style)
