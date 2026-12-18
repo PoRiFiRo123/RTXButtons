@@ -482,7 +482,13 @@ private fun HomeStageScreen(ui: HomeUi, actions: HomeActions, onPhones: () -> Un
                     },
                     strip = { StatusStrip(statusItems(mode, ui, taps)) },
                     dial = {
-                        HomeDial(mode, ui, Modifier.onGloballyPositioned { c ->
+                        // MotoPlay: the ride readout dial opens the map.
+                        val openMap = stringResource(R.string.carlink_map_open)
+                        val ready = mode == HomeMode.READY_EMPTY || mode == HomeMode.READY_PHONE
+                        HomeDial(mode, ui, Modifier.then(if (ready) Modifier.clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null, onClickLabel = openMap, role = androidx.compose.ui.semantics.Role.Button,
+                        ) { actions.navigate(Route.RIDE_MAP) } else Modifier).onGloballyPositioned { c ->
                             val root = c.findRootCoordinates().size
                             val pos = c.localToRoot(Offset(c.size.width / 2f, c.size.height / 2f))
                             if (root.width > 0 && root.height > 0) {
@@ -765,15 +771,24 @@ private fun ColumnScope.HeroCopy(mode: HomeMode, ui: HomeUi, actions: HomeAction
             HomeMode.BLUETOOTH_OFF -> IonButton(stringResource(R.string.carlink_home_bt_off_action), actions::openBluetoothSettings,
                 icon = R.drawable.carlink_ic_bluetooth)
             // Phones pair with the module (its own settings), not through Android's pairing.
-            HomeMode.READY_EMPTY -> if (!ui.bluetoothViaModule) GlassButton(stringResource(R.string.carlink_home_pair_action),
-                actions::pairPhone, icon = R.drawable.carlink_ic_bluetooth)
+            HomeMode.READY_EMPTY -> {
+                if (!ui.bluetoothViaModule) GlassButton(stringResource(R.string.carlink_home_pair_action),
+                    actions::pairPhone, icon = R.drawable.carlink_ic_bluetooth)
+                // MotoPlay: the neon ride map, without a phone.
+                GlassButton(stringResource(R.string.carlink_map), { actions.navigate(Route.RIDE_MAP) },
+                    icon = R.drawable.carlink_ic_navigation)
+            }
             HomeMode.CABLE_ONLY -> {
                 var cableHelp by rememberSaveable { mutableStateOf(false) }
                 IonButton(stringResource(R.string.carlink_home_how_to_connect), { cableHelp = true }, icon = R.drawable.carlink_ic_usb)
                 if (cableHelp) CableHelpDialog { cableHelp = false }
             }
-            HomeMode.READY_PHONE -> phone?.let {
-                IonButton(stringResource(R.string.carlink_home_connect), { actions.connect(it) }, icon = R.drawable.carlink_ic_link)
+            HomeMode.READY_PHONE -> {
+                phone?.let {
+                    IonButton(stringResource(R.string.carlink_home_connect), { actions.connect(it) }, icon = R.drawable.carlink_ic_link)
+                }
+                GlassButton(stringResource(R.string.carlink_map), { actions.navigate(Route.RIDE_MAP) },
+                    icon = R.drawable.carlink_ic_navigation)
             }
             HomeMode.CONNECTING -> {
                 if (link.notice?.kind == com.carlink.core.core.LinkNoticeKind.NO_PICTURE) {

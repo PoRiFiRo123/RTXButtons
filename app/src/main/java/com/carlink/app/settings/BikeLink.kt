@@ -28,6 +28,8 @@ object BikeLink {
     private const val KEY_NAME = "name"
     private const val KEY_AUTO = "auto"
     private const val STOP_DELAY_MS = 20_000L
+    /** How long a phone gets to connect after the bike starts before the ride map opens. */
+    private const val MAP_DELAY_MS = 30_000L
 
     private val main = Handler(Looper.getMainLooper())
     private var appContext: Context? = null
@@ -36,6 +38,17 @@ object BikeLink {
         if (Connection.get(context).state.value is SessionState.Active) {
             EventLog.add("CarLink", "bike off for ${STOP_DELAY_MS / 1000} s: stopping")
             Connection.get(context).disconnect()
+        }
+    }
+
+    /** The ride map, when the bike has been on for [MAP_DELAY_MS] and no phone is projecting or connecting. */
+    private val openMap = Runnable {
+        val context = appContext ?: return@Runnable
+        val state = Connection.get(context).state.value
+        if (com.carlink.app.BuildConfig.RIDE_MAP && RideMapPrefs.openOnBikeStart(context) &&
+            (state is SessionState.Idle || state is SessionState.Failed || state is SessionState.Blocked)) {
+            EventLog.add("CarLink", "bike on ${MAP_DELAY_MS / 1000} s without a phone: opening the map")
+            runCatching { context.startActivity(com.carlink.app.ui.HomeActivity.mapIntent(context)) }
         }
     }
 
@@ -64,7 +77,9 @@ object BikeLink {
         if (!address.equals(bike, ignoreCase = true) || !autoStartStop(context)) return
         appContext = context.applicationContext
         main.removeCallbacks(stopRide)
+        main.removeCallbacks(openMap)
         if (connected) {
+            main.postDelayed(openMap, MAP_DELAY_MS)
             EventLog.add("CarLink", "bike on: opening Home to connect the last phone")
             CarLinkPreferences(context).autoConnectPaused = false
             val state = Connection.get(context).state.value

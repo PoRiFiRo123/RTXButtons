@@ -25,6 +25,10 @@ During a call the keys work as usual. Switch it off in **Settings → Car → RT
 - **Heat and battery guard**: notifications when the phone gets hot (offers a lighter picture or Stop) or the battery runs low off the charger.
 - **Riding dashboard**: Home's dial shows GPS speed, the time, battery and phone temperature while no phone is connected.
 
+- **Ride map**: a neon, game-style 3D map (dark and light, 3D buildings, live traffic, a flowing route line) with place search, a route preview and turn-by-turn with spoken directions, on the bike phone itself, no phone needed. Open it from Home (Map button, or tap the speed dial), from the switcher's Map tile during CarPlay or Android Auto (Back returns to the phone's picture), or let it open 30 s after the bike starts when no phone has connected. Settings → Car → Ride map: theme, map motion (Off, Calm, Lively), spoken directions, open at bike start, clear recent places. Touch only; the RTX buttons keep controlling CarPlay and Android Auto.
+
+  It uses Mapbox (Navigation SDK 3.37.1, Search Box API, Mapbox Streets and Traffic tiles; the free tier covers one rider). The build includes it only when the repository has two secrets: `MAPBOX_DOWNLOADS_TOKEN` (a secret token, `sk.…`, with the Downloads:Read scope) and `MAPBOX_ACCESS_TOKEN` (the public token, `pk.…`). Without them the APK is built as before and the map screen says what it needs. Code: `app/src/ridemapOn` (with Mapbox), `app/src/ridemapOff` (stand-in), `app/src/main/.../ui/ridemap` and `settings/RideMapPrefs.kt` (shared); map colours in `scripts/ridemap_styles.py`.
+
 Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/.../aap/RtxKnobAa.kt` (Android Auto), `app/.../settings/RtxKnobSetting.kt` (the switch). Rows in `docs/VENDOR_CHANGES.md`.
 
 ## Build

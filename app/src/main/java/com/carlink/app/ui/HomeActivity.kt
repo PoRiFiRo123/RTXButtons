@@ -29,7 +29,7 @@ class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) { consumeAutoPhone(intent); consumeRecovery(intent); consumeCarSettings(intent) }
+        if (savedInstanceState == null) { consumeAutoPhone(intent); consumeRecovery(intent); consumeCarSettings(intent); consumeMap(intent) }
         setContent {
             val display by vm.display.collectAsStateWithLifecycle()
             val profile = remember(display.uiProfileMode) { UiProfileDetector.detect(this, display.uiProfileMode) }
@@ -102,6 +102,15 @@ class HomeActivity : ComponentActivity() {
         consumeAutoPhone(intent)
         consumeRecovery(intent)
         consumeCarSettings(intent)
+        consumeMap(intent)
+    }
+
+    /** MotoPlay: the switcher's Map tile (over a running projection) and the bike starting open the ride map. */
+    private fun consumeMap(intent: Intent) {
+        if (intent.getStringExtra("page") != PAGE_MAP) return
+        intent.removeExtra("page")
+        vm.mapFromCar.value = Connection.get(this).state.value is com.carlink.core.connection.SessionState.Active
+        vm.mapRequested.value = true
     }
 
     /** The car tile in CarPlay / Android Auto opens Settings; the phone session keeps running. */
@@ -144,6 +153,13 @@ class HomeActivity : ComponentActivity() {
 
         /** DiPlay's page name for its settings, also used by CarPlay's "CarLink settings" menu button. */
         private const val PAGE_SETTINGS = "settings"
+
+        /** MotoPlay: the ride map's page name. */
+        private const val PAGE_MAP = "map"
+
+        /** MotoPlay: the ride map, over a running projection or from the background (switcher, BikeLink). */
+        fun mapIntent(context: Context): Intent = intent(context).putExtra("page", PAGE_MAP)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
 
         /** Settings over a running projection, for the engines' car tile (CarLinkApplication). */
         fun carSettingsIntent(context: Context): Intent = intent(context).putExtra("page", PAGE_SETTINGS)

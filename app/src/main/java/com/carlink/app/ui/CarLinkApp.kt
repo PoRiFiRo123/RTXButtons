@@ -37,6 +37,8 @@ enum class Route {
     SETUP,
     /** The setup's pairing step (Home's "Pair a phone"). */
     SETUP_PAIR,
+    /** MotoPlay: the neon ride map (ui/ridemap; Home's Map button, the dial, the switcher, bike start). */
+    RIDE_MAP,
 }
 
 /** Back on Settings that the car tile opened goes back to the phone's picture while it is live. */
@@ -64,8 +66,19 @@ fun CarLinkApp(vm: CarLinkViewModel, onExitToCarHome: () -> Unit) {
     val fromCar by vm.settingsFromCar.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     LaunchedEffect(fromCar) { if (fromCar && route != Route.SETTINGS) navigate(Route.SETTINGS) }
+    // MotoPlay: the switcher's Map tile and the bike starting open the ride map.
+    val mapRequested by vm.mapRequested.collectAsStateWithLifecycle()
+    val mapFromCar by vm.mapFromCar.collectAsStateWithLifecycle()
+    LaunchedEffect(mapRequested) {
+        if (mapRequested) {
+            vm.mapRequested.value = false
+            if (route != Route.RIDE_MAP) navigate(Route.RIDE_MAP)
+        }
+    }
     val back: () -> Unit = {
         if (backReturnsToProjection(route, fromCar, link.stage == LinkStage.CONNECTED)) vm.returnToProjection()
+        if (route == Route.RIDE_MAP && mapFromCar && link.stage == LinkStage.CONNECTED) vm.returnToProjection()
+        if (route == Route.RIDE_MAP) vm.mapFromCar.value = false
         if (route == Route.SETTINGS) vm.settingsFromCar.value = false
         stack = if (stack.size > 1) stack.dropLast(1) else listOf(Route.HOME)
     }
@@ -103,6 +116,7 @@ fun CarLinkApp(vm: CarLinkViewModel, onExitToCarHome: () -> Unit) {
                     Route.SETTINGS -> SettingsScreen(vm, onBack = back, navigate = navigate, startCategory = settingsStart)
                     Route.DIAGNOSTICS -> DiagnosticsScreen(vm, onBack = back, openSettings = openSettings)
                     Route.ABOUT -> AboutScreen(onBack = back)
+                    Route.RIDE_MAP -> com.carlink.app.ui.ridemap.RideMapScreen(onBack = back)
                     Route.SETUP, Route.SETUP_PAIR -> com.carlink.app.ui.setup.SetupScreen(vm,
                         start = if (current == Route.SETUP_PAIR) com.carlink.app.ui.setup.SetupStep.PAIR
                             else com.carlink.app.ui.setup.SetupStep.WELCOME,

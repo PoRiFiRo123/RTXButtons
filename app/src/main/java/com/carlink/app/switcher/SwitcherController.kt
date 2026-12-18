@@ -452,6 +452,11 @@ object SwitcherController {
             }.onFailure { Log.w(TAG, "cannot open Home", it) }
         }
 
+        override fun openMap() {
+            closePanel()
+            runCatching { app.startActivity(HomeActivity.mapIntent(app)) }.onFailure { Log.w(TAG, "cannot open the map", it) }
+        }
+
         override fun showPage(page: SwitcherPage) {
             panelUi = panelUi?.copy(page = page)
         }

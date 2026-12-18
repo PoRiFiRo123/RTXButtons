@@ -298,6 +298,8 @@ private fun CarEssentials(ui: SettingsUi, openSheet: (String) -> Unit) {
     }
     // MotoPlay: the bike's Bluetooth, start/stop with it, and the heat and battery guard.
     MotoPlayBikeGroup()
+    // MotoPlay: the neon ride map.
+    MotoPlayMapGroup()
 }
 
 @Composable

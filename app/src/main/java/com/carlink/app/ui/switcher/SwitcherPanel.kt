@@ -135,6 +135,8 @@ interface SwitcherActions {
     fun cycleDimmer() {}
     /** Quick toggles: the stereo's own launcher (Android's Home), the projection keeps running. */
     fun openStereoLauncher() {}
+    /** MotoPlay: the ride map over the projection (which keeps running); Back returns to it. */
+    fun openMap() {}
 }
 
 /** The night-mode tile's cycle: Day, Night, Automatic; a schedule set in Settings goes on to Day. */
@@ -373,7 +375,7 @@ private fun MainPage(ui: SwitcherUi, actions: SwitcherActions) {
 
 /**
  * One compact row of three tiles: night mode (cycles, from the next connection), the screen
- * dimmer (cycles, at once) and the stereo's own launcher.
+ * dimmer (cycles, at once) and, in MotoPlay, the ride map (CarLink: the stereo's own launcher).
  */
 @Composable
 private fun QuickToggles(ui: SwitcherUi, actions: SwitcherActions, enabled: Boolean) {
@@ -387,9 +389,10 @@ private fun QuickToggles(ui: SwitcherUi, actions: SwitcherActions, enabled: Bool
             if (ui.dimmer == 0) stringResource(R.string.carlink_switcher_dimmer_off)
             else stringResource(R.string.carlink_switcher_dimmer_level, ui.dimmer), active = ui.dimmer > 0,
             { if (enabled) actions.cycleDimmer() }, Modifier.weight(1f))
-        QuickTile(R.drawable.carlink_ic_home, stringResource(R.string.carlink_switcher_stereo_home),
-            stringResource(R.string.carlink_switcher_stereo_home_value), active = false,
-            { if (enabled) actions.openStereoLauncher() }, Modifier.weight(1f))
+        // MotoPlay: on the bike the map is worth more than the phone's own launcher.
+        QuickTile(R.drawable.carlink_ic_navigation, stringResource(R.string.carlink_map),
+            stringResource(R.string.carlink_map_open), active = false,
+            { if (enabled) actions.openMap() }, Modifier.weight(1f))
     }
     Spacer(Modifier.height(6.dp))
     Text(stringResource(R.string.carlink_switcher_night_next), style = MaterialTheme.typography.bodySmall,

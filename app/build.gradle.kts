@@ -34,6 +34,17 @@ abstract class CarLinkLicenseAssets : DefaultTask() {
     }
 }
 
+// MotoPlay: the ride map (neon 3D map with turn-by-turn, Mapbox Navigation SDK). Built in when a
+// Mapbox downloads token is present (settings.gradle.kts); otherwise src/ridemapOff stands in and
+// the map screen says how to turn it on. MAPBOX_ACCESS_TOKEN is the public token (pk.…) for tiles,
+// search and routing. `-Pmotoplay.rideMap=false` leaves the map out even with a token.
+val rideMap: Boolean = !providers.environmentVariable("MAPBOX_DOWNLOADS_TOKEN")
+    .orElse(providers.gradleProperty("MAPBOX_DOWNLOADS_TOKEN")).orNull.isNullOrBlank() &&
+    providers.gradleProperty("motoplay.rideMap").orNull != "false"
+val mapboxAccessToken: String = providers.environmentVariable("MAPBOX_ACCESS_TOKEN")
+    .orElse(providers.gradleProperty("MAPBOX_ACCESS_TOKEN")).getOrElse("")
+val mapboxNavigationVersion = "3.37.1"
+
 /** `major.minor.patch` → major * 10000 + minor * 100 + patch (see defaultConfig). */
 fun carLinkVersionCode(name: String): Int {
     val parts = Regex("""(\d{1,4})\.(\d{1,2})\.(\d{1,2})""").matchEntire(name)?.destructured?.toList()
@@ -67,6 +78,8 @@ android {
         versionName = "1.0.17"
         versionCode = carLinkVersionCode(versionName!!)
         buildConfigField("String", "DIPLAY_VERSION_NAME", "\"$diPlayVersionName\"")
+        buildConfigField("boolean", "RIDE_MAP", rideMap.toString())
+        if (rideMap) resValue("string", "mapbox_access_token", mapboxAccessToken)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // The Android Auto engine library ships two distribution flavors; CarLink uses github.
@@ -80,6 +93,10 @@ android {
         copy { from(dir.resolve("offline-mfi")); into(onlyMfi.resolve("offline-mfi")) }
         sourceSets.getByName("main").assets.directories.add(onlyMfi.path)
     }
+
+    // MotoPlay: the ride map's code (with or without Mapbox) and, with it, the neon map styles.
+    sourceSets.getByName("main").kotlin.directories.add(if (rideMap) "src/ridemapOn/java" else "src/ridemapOff/java")
+    if (rideMap) sourceSets.getByName("main").assets.directories.add("src/ridemapOn/assets")
 
     signingConfigs {
         create("release") {
@@ -125,6 +142,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = rideMap
     }
 
     // CarLink ships in English only, including the engines' own screens (they carry 20
@@ -134,6 +152,8 @@ android {
     }
 
     packaging {
+        // MotoPlay: the engines and Mapbox may both bring the shared C++ runtime.
+        if (rideMap) jniLibs.pickFirsts += "**/libc++_shared.so"
         resources {
             excludes += listOf(
                 "META-INF/DEPENDENCIES", "META-INF/LICENSE", "META-INF/LICENSE.txt",
@@ -234,6 +254,11 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:${libs.versions.lifecycleRuntimeKtx.get()}")
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // MotoPlay: the ride map (src/ridemapOn) — navigation core and its map helpers (camera, puck).
+    if (rideMap) {
+        implementation("com.mapbox.navigationcore:android-ndk27:$mapboxNavigationVersion")
+        implementation("com.mapbox.navigationcore:ui-maps-ndk27:$mapboxNavigationVersion")
+    }
     // QR codes for source and project links in About (same version the Android Auto engine uses).
     implementation("com.google.zxing:core:3.5.3")
 

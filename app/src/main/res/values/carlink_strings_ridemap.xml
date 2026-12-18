@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MotoPlay: the ride map (neon 3D map with turn-by-turn). -->
+<resources>
+    <string name="carlink_map">Map</string>
+    <string name="carlink_map_open">Open the map</string>
+    <string name="carlink_map_back">Back</string>
+    <string name="carlink_map_where_to">Where to?</string>
+    <string name="carlink_map_search_hint">Search a place or address</string>
+    <string name="carlink_map_recent">Recent</string>
+    <string name="carlink_map_results">Results</string>
+    <string name="carlink_map_no_results">Nothing found. Try another name.</string>
+    <string name="carlink_map_search_failed">Search needs the internet. Check the phone\'s data.</string>
+    <string name="carlink_map_finding_route">Finding a route…</string>
+    <string name="carlink_map_route_failed">Couldn\'t find a route there.</string>
+    <string name="carlink_map_ride">Ride</string>
+    <string name="carlink_map_end">End</string>
+    <string name="carlink_map_close">Close</string>
+    <string name="carlink_map_recenter">Recentre</string>
+    <string name="carlink_map_overview">Whole route</string>
+    <string name="carlink_map_voice_on">Voice on</string>
+    <string name="carlink_map_voice_off">Voice off</string>
+    <string name="carlink_map_arrived">You\'ve arrived</string>
+    <string name="carlink_map_hold_to_pick">Or press and hold the map to pick a spot.</string>
+    <string name="carlink_map_dropped_pin">Picked on the map</string>
+    <string name="carlink_map_eta">%1$s · %2$s · %3$s</string>
+    <string name="carlink_map_arrive_at">arrive %1$s</string>
+    <string name="carlink_map_minutes">%1$d min</string>
+    <string name="carlink_map_hours_minutes">%1$d h %2$d min</string>
+    <string name="carlink_map_km">%1$.1f km</string>
+    <string name="carlink_map_m">%1$d m</string>
+    <string name="carlink_map_limit">Limit %1$d</string>
+    <string name="carlink_map_location_needed">The map needs location access to show where you are.</string>
+    <string name="carlink_map_allow_location">Allow location</string>
+    <string name="carlink_map_token_missing">This build has no Mapbox access token. Add MAPBOX_ACCESS_TOKEN to the repository secrets and build again.</string>
+    <!-- Builds without Mapbox (no downloads token). -->
+    <string name="carlink_map_off_title">The map isn\'t in this build</string>
+    <string name="carlink_map_off_body">MotoPlay builds the ride map when the repository has a Mapbox token. Add the secrets MAPBOX_DOWNLOADS_TOKEN (sk.…, Downloads:Read) and MAPBOX_ACCESS_TOKEN (pk.…) on GitHub, then run the build again.</string>
+
+    <!-- Settings → Car → Ride map -->
+    <string name="carlink_settings_group_map">Ride map</string>
+    <string name="carlink_settings_map_theme">Map theme</string>
+    <string name="carlink_settings_map_theme_detail">Dark or light neon map. Auto follows MotoPlay\'s theme.</string>
+    <string name="carlink_settings_map_theme_auto">Auto</string>
+    <string name="carlink_settings_map_theme_auto_caption">Follows MotoPlay\'s theme</string>
+    <string name="carlink_settings_map_theme_dark">Dark</string>
+    <string name="carlink_settings_map_theme_dark_caption">Night city, stars in the sky</string>
+    <string name="carlink_settings_map_theme_light">Light</string>
+    <string name="carlink_settings_map_theme_light_caption">Pastel day map</string>
+    <string name="carlink_settings_map_motion">Map motion</string>
+    <string name="carlink_settings_map_motion_detail">The route line flows towards where you\'re going. Keep it calm while riding.</string>
+    <string name="carlink_settings_map_motion_off">Off</string>
+    <string name="carlink_settings_map_motion_off_caption">Still route line</string>
+    <string name="carlink_settings_map_motion_calm">Calm</string>
+    <string name="carlink_settings_map_motion_calm_caption">Slow flowing route</string>
+    <string name="carlink_settings_map_motion_lively">Lively</string>
+    <string name="carlink_settings_map_motion_lively_caption">Faster flow, pulsing destination</string>
+    <string name="carlink_settings_map_voice">Spoken directions</string>
+    <string name="carlink_settings_map_voice_detail">Turn instructions through the headset or the phone\'s speaker.</string>
+    <string name="carlink_settings_map_bike_start">Open the map when the bike starts</string>
+    <string name="carlink_settings_map_bike_start_detail">If no phone has connected 30 seconds after the bike turns on.</string>
+    <string name="carlink_settings_map_clear_recents">Clear recent places</string>
+    <string name="carlink_settings_map_not_built">Not in this build: it needs a Mapbox token (open the map for how).</string>
+</resources>

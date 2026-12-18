@@ -381,6 +381,12 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
      */
     val settingsFromCar = MutableStateFlow(false)
 
+    /** MotoPlay: the ride map was asked for from outside Home (the switcher, the bike starting). */
+    val mapRequested = MutableStateFlow(false)
+
+    /** MotoPlay: true while the ride map was opened over a running projection: Back returns to it. */
+    val mapFromCar = MutableStateFlow(false)
+
     /** Bring the running engine's projection back to the front. */
     fun returnToProjection() {
         val intent = when (link.value.engine) {

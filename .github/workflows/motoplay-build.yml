@@ -5,11 +5,19 @@ name: Build MotoPlay APK
 
 on:
   push:
-    branches: [main]
+    # Feature branches build and test too; only main publishes a release.
+    branches: [main, 'motoplay-*']
   workflow_dispatch:
 
 permissions:
   contents: write
+
+# The ride map (Mapbox) is built in when these repository secrets exist: MAPBOX_DOWNLOADS_TOKEN
+# (secret token, Downloads:Read scope) and MAPBOX_ACCESS_TOKEN (public token). Without them the APK
+# is built without the map.
+env:
+  MAPBOX_DOWNLOADS_TOKEN: ${{ secrets.MAPBOX_DOWNLOADS_TOKEN }}
+  MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
 
 jobs:
   build:
@@ -83,6 +91,7 @@ jobs:
       - name: Build MotoPlay debug APK
         run: |
           chmod +x gradlew
+          if [ -n "$MAPBOX_DOWNLOADS_TOKEN" ]; then echo "Ride map: built in (Mapbox)"; else echo "Ride map: not built (no MAPBOX_DOWNLOADS_TOKEN secret)"; fi
           ./gradlew :app:assembleDebug --stacktrace
           ls -la app/build/outputs/apk/debug/
           # One APK per build, whatever the output name.
@@ -96,6 +105,7 @@ jobs:
 
       # Releases of a private repository are visible only to people with access to it.
       - name: Publish private release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -105,7 +115,7 @@ jobs:
           TAG="motoplay-build-${{ github.run_number }}"
           gh release create "$TAG" MotoPlay.apk \
             --title "MotoPlay (build ${{ github.run_number }})" \
-            --notes "MotoPlay: CarPlay for iPhone and Android Auto for Android phones, with TVS RTX knob mode." \
+            --notes "MotoPlay: CarPlay for iPhone and Android Auto for Android phones, with TVS RTX knob mode and the ride map." \
             --latest
 
   # CarLink's unit tests (the five suites dev.sh runs) and the resource-collision check.
