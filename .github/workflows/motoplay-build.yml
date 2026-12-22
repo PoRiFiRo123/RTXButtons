@@ -33,8 +33,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Database test (local Postgres)
         run: |
-          sudo apt-get install -y -qq postgresql-16 >/dev/null 2>&1 || true
-          PG_BIN=/usr/lib/postgresql/16/bin bash supabase/tests/run.sh
+          # The runner image ships PostgreSQL (its service off); use the newest installed, or install one.
+          if ! ls -d /usr/lib/postgresql/*/bin >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql >/dev/null
+          fi
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          echo "PostgreSQL: $PG_BIN"
+          PG_BIN="$PG_BIN" bash supabase/tests/run.sh
       - id: setup
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/motoplay-')
         env:
@@ -145,6 +150,101 @@ jobs:
             --title "MotoPlay (build ${{ github.run_number }})" \
             --notes "MotoPlay: CarPlay for iPhone and Android Auto for Android phones, with TVS RTX knob mode and the ride map." \
             --latest
+
+  # MotoPlay for iPhone (apple/, SwiftUI): Rides with the same Supabase project. Unsigned archive,
+  # ad-hoc signed .ipa (the Pi's sideloader re-signs it with a free Apple ID), unit tests and
+  # simulator screenshots with demo data.
+  ios:
+    needs: cloud
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - name: Rides server settings
+        env:
+          URL: ${{ needs.cloud.outputs.url }}
+          KEY: ${{ needs.cloud.outputs.key }}
+        run: |
+          printf '// Written by CI (motoplay-build.yml). Public values: the data is guarded by row level security.\nenum RidesConfig {\n  static let url = "%s"\n  static let key = "%s"\n}\n' "$URL" "$KEY" > Shared/RidesConfig.swift
+          if [ -n "$URL" ]; then echo "Rides: built in"; else echo "Rides: not set up (no SUPABASE_ACCESS_TOKEN)"; fi
+      - name: Generate the Xcode project
+        run: brew install xcodegen >/dev/null && xcodegen generate
+      - name: Build (unsigned archive)
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild -project MotoPlay.xcodeproj -scheme MotoPlay -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/app.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            | tee build/xcodebuild.log | grep -E "error:|\*\* (ARCHIVE|BUILD)" || true
+          test -d build/app.xcarchive/Products/Applications
+      - name: Ad-hoc sign and package the .ipa
+        run: |
+          APP=$(ls -d build/app.xcarchive/Products/Applications/*.app | head -1)
+          codesign --force --sign - "$APP"
+          mkdir -p Payload && cp -R "$APP" Payload/ && zip -qry ../MotoPlay.ipa Payload
+          ls -la ../MotoPlay.ipa
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | /usr/bin/python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          rts=sorted([k for k in d if 'iOS' in k], key=lambda k: [int(x) for x in k.split('iOS-')[-1].split('-')])
+          for rt in reversed(rts):
+            for dev in d[rt]:
+              if 'iPhone' in dev['name'] and 'Pro' in dev['name'] and 'Max' not in dev['name']:
+                print(dev['udid']); sys.exit()
+          ")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project MotoPlay.xcodeproj -scheme MotoPlay -destination "id=$UDID" \
+            -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO | tee build/test.log | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
+          if ! grep -q "\*\* TEST SUCCEEDED \*\*" build/test.log; then
+            grep -n -B3 -A25 -E "error:|Fatal error|crashed" build/test.log | head -150; exit 1
+          fi
+      - name: Screenshots (simulator, demo data)
+        run: |
+          APP=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/MotoPlay.app | head -1)
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          for mode in dark light; do
+            xcrun simctl ui "$UDID" appearance $mode
+            for tab in rides map settings; do
+              xcrun simctl terminate "$UDID" tech.nishitrk.motoplay || true
+              xcrun simctl launch "$UDID" tech.nishitrk.motoplay -MotoPlayDemo -MotoPlayTab $tab
+              sleep 6
+              xcrun simctl io "$UDID" screenshot "shots/ios_${tab}_${mode}.png"
+            done
+          done
+          ls shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: |
+            MotoPlay.ipa
+            apple/build/xcodebuild.log
+            apple/build/test.log
+            apple/shots
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Publish the .ipa with the APK's release
+        if: github.ref == 'refs/heads/main' && github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="motoplay-build-${{ github.run_number }}"
+          for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; sleep 30; done
+          gh release upload "$TAG" ../MotoPlay.ipa --clobber
 
   # CarLink's unit tests (the five suites dev.sh runs) and the resource-collision check.
   tests:

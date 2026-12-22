@@ -1,0 +1,65 @@
+# MotoPlay for iPhone: the Rides part of MotoPlay (groups, trips, live riders map), native SwiftUI.
+# Generate the Xcode project with `xcodegen` (CI does this on macos-26). One target, no extensions,
+# so it needs one free-Apple-ID app slot (installed by the Pi's sideloader).
+name: MotoPlay
+options:
+  bundleIdPrefix: tech.nishitrk
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  MotoPlay:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: MotoPlay
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchColor
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # Google sign-in returns here, and invite links open the app: motoplay://auth-callback, motoplay://join/CODE
+        CFBundleURLTypes:
+          - CFBundleURLName: tech.nishitrk.motoplay
+            CFBundleURLSchemes: [motoplay]
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: MotoPlay shows your position on the riders map and shares it with your group during a trip.
+        NSLocationAlwaysAndWhenInUseUsageDescription: MotoPlay keeps sharing your position with your group during a trip while the screen is off. It stops when the trip ends or your timer runs out.
+        NSCameraUsageDescription: MotoPlay scans a group's invite QR code.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.nishitrk.motoplay
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+  MotoPlayTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: MotoPlay
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MotoPlay.app/MotoPlay
+schemes:
+  MotoPlay:
+    build:
+      targets:
+        MotoPlay: all
+        MotoPlayTests: [test]
+    test:
+      targets: [MotoPlayTests]
