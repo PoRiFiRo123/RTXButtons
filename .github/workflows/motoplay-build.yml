@@ -226,6 +226,15 @@ jobs:
             done
           done
           ls shots
+      - name: Push screenshots to ci-screenshots-ios
+        run: |
+          cd shots
+          git init -q -b ci-screenshots-ios
+          git config user.name "MotoPlay CI"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "iPhone screenshots for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots-ios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -300,7 +309,7 @@ jobs:
           set -e
           out="$RUNNER_TEMP/shots"
           mkdir -p "$out"
-          git status --porcelain docs/screenshots | awk '{print $2}' | while read f; do
+          git status --porcelain -uall docs/screenshots | awk '{print $2}' | while read f; do
             [ -f "$f" ] && cp "$f" "$out/"
           done
           ls "$out" | head -50
