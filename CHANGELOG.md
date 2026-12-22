@@ -6,6 +6,10 @@ is what the in-app update popup shows.
 
 ## [Unreleased]
 
+- MotoPlay: Rides. Sign in with Google; riding groups with invite codes, links and QR, owner/admin/rider roles; trips with a meeting point, stops, destination, RSVPs, start and end; past rides with distance, riding time, top speed and route; a live map of your riders with speeds, last seen, follow me, fit all, fell-behind warnings and Regroup / Fuel stop / I'm stopping messages; position sharing during trips or for 30 min to 2 h, with the screen off. During a live trip the switcher's Map tile opens the riders map and Home shows the trip.
+- MotoPlay: new look shared with the other apps: iOS colours, solid cards, a floating tab bar (Home, Rides, Settings), glass only on floating controls, and Settings › General › Accent colour.
+- MotoPlay for iPhone: a native app with Rides, built by CI as an .ipa.
+
 - MotoPlay: ride map, a neon 3D map (dark and light) with place search, route preview, turn-by-turn and spoken directions. Opens from Home's Map button or dial, the switcher's Map tile, and by itself 30 s after the bike starts if no phone connects. Needs the Mapbox secrets to be built in.
 - MotoPlay: Stop button beside the switcher bubble over CarPlay and Android Auto (tap twice).
 - MotoPlay: RTX bike buttons, Play/Pause four times stops the session.
