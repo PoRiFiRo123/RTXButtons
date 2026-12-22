@@ -264,6 +264,8 @@ dependencies {
     }
     // QR codes for source and project links in About (same version the Android Auto engine uses).
     implementation("com.google.zxing:core:3.5.3")
+    // MotoPlay Rides: the live riders map on free OpenStreetMap tiles (CARTO basemaps).
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 
     testImplementation(libs.junit)
     testImplementation(platform(libs.androidx.compose.bom))

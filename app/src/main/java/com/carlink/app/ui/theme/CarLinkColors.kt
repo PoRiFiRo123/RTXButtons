@@ -6,12 +6,14 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /**
- * "Graphite and Ion" (design/RESEARCH_PREMIUM_UX.md §6.1): a near-black graphite canvas lit by
- * one soft light source, glass cards, and a single cyan "Ion" accent reserved for things the
- * driver can tap. The day variant is a warm graphite, not a white Material sheet. All text
- * pairs are ≥4.5:1 on the surfaces they are used on.
+ * MotoPlay's look, shared with the user's other apps (Room Lights, Paisa Pulse): the iOS system
+ * palette (true black / grouped gray canvas, solid #1C1C1E / white cards, iOS greens, reds and
+ * oranges), one accent the rider picks ([Accent]), and glass only on controls that float over
+ * content (the tab bar, round buttons, map controls). Light and dark follow the system unless
+ * Settings forces one.
  */
 @Immutable
 data class CarLinkExtColors(
@@ -26,80 +28,128 @@ data class CarLinkExtColors(
     val engineAndroidAuto: Color,
     /** Letterbox and projection hand-off. */
     val bgDeep: Color,
-    /** The single soft light source of the background atmosphere. */
+    /** Kept for older callers: the canvas has no lights any more (both equal the background). */
     val atmosphereLight: Color,
-    /** A second, fainter light that gives the canvas depth. */
     val atmosphereFill: Color,
+    /** Solid card surface (iOS secondary grouped background) and its pressed state. */
     val glassFill: Color,
     val glassFillPressed: Color,
+    /** Card edges: none on solid cards (transparent), kept for callers that draw a border. */
     val glassStrokeTop: Color,
     val glassStrokeBottom: Color,
-    /** Hairlines between cells and rows inside glass. */
+    /** Separators between rows inside a card. */
     val hairline: Color,
+    /** iOS "fill": secondary buttons, segmented controls, text fields. */
+    val fill: Color,
+    /** Floating glass controls' tint over the canvas (tab bar, map buttons). */
+    val floating: Color,
+    val red: Color,
+    val orange: Color,
+    val green: Color,
 )
 
+/** The accent presets (iOS system colors; dark and light variants), plus a custom colour. */
+enum class Accent(val dark: Color, val light: Color, val label: String) {
+    ORANGE(Color(0xFFFF9F0A), Color(0xFFFF9500), "Orange"),
+    YELLOW(Color(0xFFFFD60A), Color(0xFFFFCC00), "Yellow"),
+    PINK(Color(0xFFFF375F), Color(0xFFFF2D55), "Pink"),
+    PURPLE(Color(0xFFBF5AF2), Color(0xFFAF52DE), "Purple"),
+    INDIGO(Color(0xFF7D7AFF), Color(0xFF5856D6), "Indigo"),
+    BLUE(Color(0xFF0A84FF), Color(0xFF007AFF), "Blue"),
+    TEAL(Color(0xFF40C8E0), Color(0xFF30B0C7), "Teal"),
+    GREEN(Color(0xFF30D158), Color(0xFF34C759), "Green"),
+    CUSTOM(Color(0xFFFF9F0A), Color(0xFFFF9500), "Custom");
+
+    fun color(dark: Boolean, custom: Color?): Color = if (this == CUSTOM && custom != null) custom else if (dark) this.dark else light
+}
+
+/** Text on an accent fill: black on bright accents (yellow, green, teal, orange), white otherwise. */
+fun onAccent(accent: Color): Color = if (accent.luminance() > 0.38f) Color.Black else Color.White
+
 internal object CarLinkDark {
-    val scheme: ColorScheme = darkColorScheme(
-        primary = Color(0xFF5BD6F0), onPrimary = Color(0xFF03222B),
-        primaryContainer = Color(0xFF12343E), onPrimaryContainer = Color(0xFFBFF2FB),
-        secondary = Color(0xFFA9B3C0), onSecondary = Color(0xFF0C1016),
-        secondaryContainer = Color(0xFF24282D), onSecondaryContainer = Color(0xFFEEF2F6),
-        tertiary = Color(0xFF7EE2A8), onTertiary = Color(0xFF05301A),
-        background = Color(0xFF0C1016), onBackground = Color(0xFFEEF2F6),
-        surface = Color(0xFF0C1016), onSurface = Color(0xFFEEF2F6),
-        surfaceVariant = Color(0xFF24282D), onSurfaceVariant = Color(0xFFA9B3C0),
-        surfaceContainerLowest = Color(0xFF07090D), surfaceContainerLow = Color(0xFF12161C),
-        surfaceContainer = Color(0xFF1B1E24), surfaceContainerHigh = Color(0xFF24282D),
-        surfaceContainerHighest = Color(0xFF2C3036),
-        surfaceBright = Color(0xFF2C3036), surfaceDim = Color(0xFF0C1016),
-        inverseSurface = Color(0xFFEEF2F6), inverseOnSurface = Color(0xFF0D1117), inversePrimary = Color(0xFF006A7E),
-        outline = Color(0xFF6E7884), outlineVariant = Color(0xFF2A2F37),
-        error = Color(0xFFFF7A70), onError = Color(0xFF3A0905),
-        errorContainer = Color(0xFF3D1715), onErrorContainer = Color(0xFFFFD9D5),
-        scrim = Color(0xFF000000),
+    private val text = Color(0xFFF5F5F7)
+    private val text2 = Color(0x99EBEBF5)
+    private val text3 = Color(0x4DEBEBF5)
+
+    fun scheme(accent: Color): ColorScheme = darkColorScheme(
+        primary = accent, onPrimary = onAccent(accent),
+        primaryContainer = accent.copy(alpha = 0.22f).compositeOn(Color(0xFF1C1C1E)), onPrimaryContainer = text,
+        secondary = Color(0xFF8E8E93), onSecondary = Color.Black,
+        secondaryContainer = Color(0xFF2C2C2E), onSecondaryContainer = text,
+        tertiary = Color(0xFF30D158), onTertiary = Color.Black,
+        background = Color.Black, onBackground = text,
+        surface = Color.Black, onSurface = text,
+        surfaceVariant = Color(0xFF2C2C2E), onSurfaceVariant = text2,
+        surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF1C1C1E),
+        surfaceContainer = Color(0xFF1C1C1E), surfaceContainerHigh = Color(0xFF2C2C2E),
+        surfaceContainerHighest = Color(0xFF3A3A3C),
+        surfaceBright = Color(0xFF2C2C2E), surfaceDim = Color.Black,
+        inverseSurface = text, inverseOnSurface = Color.Black, inversePrimary = accent,
+        outline = text3, outlineVariant = Color(0x24FFFFFF),
+        error = Color(0xFFFF453A), onError = Color.White,
+        errorContainer = Color(0xFF3A1A18), onErrorContainer = Color(0xFFFFDAD6),
+        scrim = Color.Black,
     )
+
     val ext = CarLinkExtColors(
-        onSurfaceTertiary = Color(0xFF8A95A3), success = Color(0xFF7EE2A8),
-        warning = Color(0xFFFFB547), warningContainer = Color(0xFF3A2A0E), onWarningContainer = Color(0xFFFFE3B8),
-        engineCarPlay = Color(0xFFEEF2F6), engineAndroidAuto = Color(0xFF9DB8FF),
-        bgDeep = Color(0xFF07090D),
-        atmosphereLight = Color(0xFF16324A), atmosphereFill = Color(0xFF111A26),
-        glassFill = Color(0x0FFFFFFF), glassFillPressed = Color(0x1AFFFFFF),
-        glassStrokeTop = Color(0x29FFFFFF), glassStrokeBottom = Color(0x0AFFFFFF), hairline = Color(0x1AFFFFFF),
+        onSurfaceTertiary = Color(0xFF8D8D93),
+        success = Color(0xFF30D158),
+        warning = Color(0xFFFF9F0A), warningContainer = Color(0xFF3A2A10), onWarningContainer = Color(0xFFFFE3B8),
+        engineCarPlay = text, engineAndroidAuto = Color(0xFF30D158),
+        bgDeep = Color.Black,
+        atmosphereLight = Color.Black, atmosphereFill = Color.Black,
+        glassFill = Color(0xFF1C1C1E), glassFillPressed = Color(0xFF2C2C2E),
+        glassStrokeTop = Color.Transparent, glassStrokeBottom = Color.Transparent,
+        hairline = Color(0x24FFFFFF),
+        fill = Color(0x3D767680), floating = Color(0xB31C1C1E),
+        red = Color(0xFFFF453A), orange = Color(0xFFFF9F0A), green = Color(0xFF30D158),
     )
 }
 
 internal object CarLinkLight {
-    val scheme: ColorScheme = lightColorScheme(
-        primary = Color(0xFF006A7E), onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFCBEFF6), onPrimaryContainer = Color(0xFF00303A),
-        secondary = Color(0xFF46505C), onSecondary = Color(0xFFFFFFFF),
-        secondaryContainer = Color(0xFFDDE2E8), onSecondaryContainer = Color(0xFF0D1117),
-        tertiary = Color(0xFF18703F), onTertiary = Color(0xFFFFFFFF),
-        background = Color(0xFFE8EBEF), onBackground = Color(0xFF0D1117),
-        surface = Color(0xFFE8EBEF), onSurface = Color(0xFF0D1117),
-        surfaceVariant = Color(0xFFE4E8EC), onSurfaceVariant = Color(0xFF46505C),
-        surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF7F8FA),
-        surfaceContainer = Color(0xFFF1F3F5), surfaceContainerHigh = Color(0xFFE4E8EC),
-        surfaceContainerHighest = Color(0xFFDADFE5),
-        surfaceBright = Color(0xFFFFFFFF), surfaceDim = Color(0xFFDADFE5),
-        inverseSurface = Color(0xFF1B1E24), inverseOnSurface = Color(0xFFEEF2F6), inversePrimary = Color(0xFF5BD6F0),
-        outline = Color(0xFF77818C), outlineVariant = Color(0xFFC9CFD6),
-        error = Color(0xFFC2352B), onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFFCDAD6), onErrorContainer = Color(0xFF410002),
-        scrim = Color(0xFF000000),
+    private val text = Color.Black
+    private val text2 = Color(0x993C3C43)
+    private val text3 = Color(0x4D3C3C43)
+
+    fun scheme(accent: Color): ColorScheme = lightColorScheme(
+        primary = accent, onPrimary = onAccent(accent),
+        primaryContainer = accent.copy(alpha = 0.16f).compositeOn(Color.White), onPrimaryContainer = text,
+        secondary = Color(0xFF8E8E93), onSecondary = Color.White,
+        secondaryContainer = Color(0xFFE5E5EA), onSecondaryContainer = text,
+        tertiary = Color(0xFF34C759), onTertiary = Color.White,
+        background = Color(0xFFF2F2F7), onBackground = text,
+        surface = Color(0xFFF2F2F7), onSurface = text,
+        surfaceVariant = Color(0xFFE5E5EA), onSurfaceVariant = text2,
+        surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+        surfaceContainer = Color.White, surfaceContainerHigh = Color(0xFFE5E5EA),
+        surfaceContainerHighest = Color(0xFFD1D1D6),
+        surfaceBright = Color.White, surfaceDim = Color(0xFFE5E5EA),
+        inverseSurface = Color(0xFF1C1C1E), inverseOnSurface = Color.White, inversePrimary = accent,
+        outline = text3, outlineVariant = Color(0x4A3C3C43),
+        error = Color(0xFFFF3B30), onError = Color.White,
+        errorContainer = Color(0xFFFFE5E3), onErrorContainer = Color(0xFF410002),
+        scrim = Color.Black,
     )
+
     val ext = CarLinkExtColors(
-        onSurfaceTertiary = Color(0xFF5A6470), success = Color(0xFF18703F),
-        warning = Color(0xFF965A00), warningContainer = Color(0xFFFFE3B8), onWarningContainer = Color(0xFF2B1700),
-        engineCarPlay = Color(0xFF0D1117), engineAndroidAuto = Color(0xFF2F5BD0),
-        bgDeep = Color(0xFF07090D),
-        atmosphereLight = Color(0xFFF3EEE6), atmosphereFill = Color(0xFFDDE2E8),
-        glassFill = Color(0x9EFFFFFF), glassFillPressed = Color(0xC7FFFFFF),
-        // Day glass is lit from above and seated by a faint graphite edge below, so white cards
-        // keep their outline on the pale canvas without shadows.
-        glassStrokeTop = Color(0xE6FFFFFF), glassStrokeBottom = Color(0x1A0D1117), hairline = Color(0x1A0D1117),
+        onSurfaceTertiary = Color(0xFF8A8A8E),
+        success = Color(0xFF248A3D),
+        warning = Color(0xFFC93400), warningContainer = Color(0xFFFFE9CC), onWarningContainer = Color(0xFF2B1700),
+        engineCarPlay = text, engineAndroidAuto = Color(0xFF248A3D),
+        bgDeep = Color.Black,
+        atmosphereLight = Color(0xFFF2F2F7), atmosphereFill = Color(0xFFF2F2F7),
+        glassFill = Color.White, glassFillPressed = Color(0xFFE5E5EA),
+        glassStrokeTop = Color.Transparent, glassStrokeBottom = Color.Transparent,
+        hairline = Color(0x4A3C3C43),
+        fill = Color(0x1F787880), floating = Color(0xCCFFFFFF),
+        red = Color(0xFFFF3B30), orange = Color(0xFFFF9500), green = Color(0xFF34C759),
     )
+}
+
+/** [this] (translucent) over an opaque [background], as one opaque colour. */
+internal fun Color.compositeOn(background: Color): Color {
+    val a = alpha
+    return Color(red * a + background.red * (1 - a), green * a + background.green * (1 - a), blue * a + background.blue * (1 - a), 1f)
 }
 
 val LocalCarLinkColors = staticCompositionLocalOf { CarLinkDark.ext }

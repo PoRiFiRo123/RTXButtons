@@ -64,7 +64,21 @@
                 <category android:name="android.intent.category.CAR_DOCK" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- MotoPlay Rides: back from Google sign-in, and group invite links (motoplay://join/CODE). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="motoplay" android:host="auth-callback" />
+                <data android:scheme="motoplay" android:host="join" />
+            </intent-filter>
         </activity>
+
+        <!-- MotoPlay Rides: shares this phone's position with a group during a trip or a manual share (rides/ShareService). -->
+        <service
+            android:name=".rides.ShareService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <!-- Lets Macrobenchmark and Perfetto trace the release build from adb (no debugging, no
              data access); Android's recommended setting for measuring release builds. -->

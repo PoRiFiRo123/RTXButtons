@@ -50,6 +50,9 @@ data class DisplayPrefs(
     val renderingMode: RenderingMode = RenderingMode.AUTO,
     /** What [RenderingMode.AUTO] resolves to on this device. */
     val autoLite: Boolean = false,
+    /** MotoPlay's accent (Settings › Appearance). */
+    val accent: com.carlink.app.ui.theme.Accent = com.carlink.app.ui.theme.Accent.ORANGE,
+    val customAccent: Int? = null,
 ) {
     val liteRendering: Boolean get() = when (renderingMode) {
         RenderingMode.AUTO -> autoLite
@@ -387,6 +390,12 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     /** MotoPlay: true while the ride map was opened over a running projection: Back returns to it. */
     val mapFromCar = MutableStateFlow(false)
 
+    /**
+     * MotoPlay Rides asked for from outside (a notification, an invite link, the bike screen's Map
+     * tile during a live trip): "rides", "join:CODE" or "live". Consumed by CarLinkApp.
+     */
+    val ridesRequest: MutableStateFlow<String?> get() = com.carlink.app.rides.Rides.request
+
     /** Bring the running engine's projection back to the front. */
     fun returnToProjection() {
         val intent = when (link.value.engine) {
@@ -589,6 +598,11 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     // ---- Preferences -------------------------------------------------------------------
 
     fun setThemeMode(mode: ThemeMode) { uiPreferences.themeMode = mode; _display.value = readDisplay() }
+    fun setAccent(accent: com.carlink.app.ui.theme.Accent, custom: Int? = null) {
+        uiPreferences.accent = accent
+        if (custom != null) uiPreferences.customAccent = custom
+        _display.value = readDisplay()
+    }
     fun setUiProfileMode(mode: UiProfileMode) { uiPreferences.uiProfileMode = mode; _display.value = readDisplay() }
     fun setInterfaceScale(scale: Float) { uiPreferences.interfaceScale = scale; _display.value = readDisplay() }
     fun setRenderingMode(mode: RenderingMode) { uiPreferences.renderingMode = mode; _display.value = readDisplay() }
@@ -692,7 +706,7 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun readDisplay() = DisplayPrefs(uiPreferences.themeMode, uiPreferences.uiProfileMode, uiPreferences.interfaceScale,
-        uiPreferences.renderingMode, RenderingPolicy.autoIsLite(app))
+        uiPreferences.renderingMode, RenderingPolicy.autoIsLite(app), uiPreferences.accent, uiPreferences.customAccent)
 
     // The short pause after a Disconnect is silent: Home shows its normal ready state, no "Resume".
     private fun readConnection() = ConnectionPrefs(

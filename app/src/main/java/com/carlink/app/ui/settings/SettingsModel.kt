@@ -84,6 +84,8 @@ interface SettingsActions {
     fun openOverlayPermission() {}
     fun resumeAutoConnect() {}
     fun setThemeMode(mode: ThemeMode) {}
+    /** MotoPlay's accent colour; [custom] (ARGB) with Accent.CUSTOM. */
+    fun setAccent(accent: com.carlink.app.ui.theme.Accent, custom: Int? = null) {}
     fun setUiProfileMode(mode: UiProfileMode) {}
     fun setInterfaceScale(scale: Float) {}
     fun setRenderingMode(mode: com.carlink.app.ui.theme.RenderingMode) {}

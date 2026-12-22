@@ -34,8 +34,7 @@ jobs:
       - name: Database test (local Postgres)
         run: |
           sudo apt-get install -y -qq postgresql-16 >/dev/null 2>&1 || true
-          sudo chmod -R a+rwX supabase
-          sudo -u postgres env PG_BIN=/usr/lib/postgresql/16/bin bash supabase/tests/run.sh
+          PG_BIN=/usr/lib/postgresql/16/bin bash supabase/tests/run.sh
       - id: setup
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/motoplay-')
         env:
@@ -195,7 +194,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon -Dorg.gradle.workers.max=2 :app:recordScreenshots \
-            "-Pcarlink.only=(home_ready|home_connected|settings_car).*(car-landscape_dark|phone-portrait_dark|phone-portrait_light)"
+            "-Pcarlink.only=(home_ready|home_connected|settings_car|rides_).*(car-landscape_dark|phone-portrait_dark|phone-portrait_light)"
       - name: Push to ci-screenshots
         run: |
           set -e

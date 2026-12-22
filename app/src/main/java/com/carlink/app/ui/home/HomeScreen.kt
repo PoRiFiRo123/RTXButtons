@@ -841,6 +841,15 @@ private fun ColumnScope.HeroCopy(mode: HomeMode, ui: HomeUi, actions: HomeAction
             TertiaryButton(stringResource(R.string.carlink_home_resume), actions::resumeAutoConnect)
         }
     }
+    // MotoPlay Rides: the running trip, one tap to the riders map.
+    val rides by com.carlink.app.rides.Rides.state.collectAsStateWithLifecycle()
+    rides.liveTrip?.let { live ->
+        Spacer(Modifier.height(sectionGap))
+        Box(Modifier.widthIn(max = 560.dp)) {
+            com.carlink.app.ui.rides.LiveTripCard(rides, live.id, compact = !car,
+                onOpen = { com.carlink.app.rides.Rides.request.value = "live" })
+        }
+    }
 }
 
 /**

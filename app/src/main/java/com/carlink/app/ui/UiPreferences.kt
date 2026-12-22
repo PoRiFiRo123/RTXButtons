@@ -35,6 +35,24 @@ class UiPreferences(context: Context) : UpdatePrefs {
         get() = enumOr(prefs.getString(KEY_THEME, null), ThemeMode.FOLLOW_SYSTEM)
         set(value) = prefs.edit().putString(KEY_THEME, value.name).apply()
 
+    /** MotoPlay's accent colour (Settings › Appearance); a preset or a custom colour. */
+    var accent: com.carlink.app.ui.theme.Accent
+        get() = enumOr(prefs.getString(KEY_ACCENT, null), com.carlink.app.ui.theme.Accent.ORANGE)
+            .also { com.carlink.app.ui.theme.ThemeAccent.accent = it }
+        set(value) {
+            prefs.edit().putString(KEY_ACCENT, value.name).apply()
+            com.carlink.app.ui.theme.ThemeAccent.accent = value
+        }
+
+    /** The custom accent (ARGB), used when [accent] is CUSTOM. */
+    var customAccent: Int?
+        get() = (if (prefs.contains(KEY_ACCENT_CUSTOM)) prefs.getInt(KEY_ACCENT_CUSTOM, 0) else null)
+            .also { c -> com.carlink.app.ui.theme.ThemeAccent.custom = c?.let { androidx.compose.ui.graphics.Color(it) } }
+        set(value) {
+            prefs.edit().apply { if (value == null) remove(KEY_ACCENT_CUSTOM) else putInt(KEY_ACCENT_CUSTOM, value) }.apply()
+            com.carlink.app.ui.theme.ThemeAccent.custom = value?.let { androidx.compose.ui.graphics.Color(it) }
+        }
+
     /** Car-grade or phone/tablet sizing; Auto detects the device. */
     var uiProfileMode: UiProfileMode
         get() = enumOr(prefs.getString(KEY_PROFILE, null), UiProfileMode.AUTO)
@@ -79,6 +97,8 @@ class UiPreferences(context: Context) : UpdatePrefs {
         val INTERFACE_SCALES = listOf(0.9f, 1f, 1.15f, 1.3f)
         private const val PREFS = "carlink"
         private const val KEY_THEME = "theme_mode"
+        private const val KEY_ACCENT = "accent"
+        private const val KEY_ACCENT_CUSTOM = "accent_custom"
         private const val KEY_PROFILE = "ui_profile_mode"
         private const val KEY_SCALE = "interface_scale"
         private const val KEY_RENDERING = "rendering_mode"

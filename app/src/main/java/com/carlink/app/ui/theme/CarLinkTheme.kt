@@ -54,6 +54,8 @@ fun CarLinkTheme(
     themeMode: ThemeMode = ThemeMode.FOLLOW_SYSTEM,
     interfaceScale: Float = 1f,
     liteRendering: Boolean = false,
+    accent: Accent = ThemeAccent.accent,
+    customAccent: androidx.compose.ui.graphics.Color? = ThemeAccent.custom,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -81,7 +83,8 @@ fun CarLinkTheme(
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         }.getOrDefault(false)
     }
-    val scheme = animatedScheme(if (dark) CarLinkDark.scheme else CarLinkLight.scheme, reduceMotion)
+    val accentColor = accent.color(dark, customAccent)
+    val scheme = animatedScheme(if (dark) CarLinkDark.scheme(accentColor) else CarLinkLight.scheme(accentColor), reduceMotion)
     val dimens = if (profile == UiProfile.CAR) CarLinkDimens.Car else CarLinkDimens.Handheld
 
     CompositionLocalProvider(LocalDensity provides density) {
@@ -167,6 +170,15 @@ private fun animatedScheme(target: ColorScheme, reduceMotion: Boolean): ColorSch
         surfaceContainerHighest = c(target.surfaceContainerHighest),
         outline = c(target.outline), outlineVariant = c(target.outlineVariant),
     )
+}
+
+/**
+ * The rider's accent for windows that don't get it from Home's settings (the switcher's overlays);
+ * kept current by UiPreferences.
+ */
+object ThemeAccent {
+    @Volatile var accent: Accent = Accent.ORANGE
+    @Volatile var custom: androidx.compose.ui.graphics.Color? = null
 }
 
 /** Shorthands for the custom tokens. */

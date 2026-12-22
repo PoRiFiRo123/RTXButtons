@@ -39,12 +39,17 @@ ICONS = {
     # Home and Connecting (DESIGN_SPEC §6.1, §6.2)
     "expand_more": False, "expand_less": False, "pause_circle": False,
     # Diagnostics and About
-    "gavel": False, "groups": False, "description": False, "bug_report": False, "content_copy": False,
+    "gavel": False, "description": False, "bug_report": False, "content_copy": False,
     # Updates (update/UpdateDialog.kt)
     "system_update": False, "download": False,
     # Steering-wheel buttons (Settings › Car)
     "search_hands_free": False, "call": False, "call_end": False, "play_pause": False,
     "skip_next": False, "skip_previous": False,
+    # MotoPlay Rides (groups, trips, live map) and the tab bar
+    "two_wheeler": True, "route": False, "flag": False, "speed": False, "local_gas_station": False,
+    "my_location": False, "fit_screen": False, "person": False, "edit": False, "logout": False,
+    "share": False, "group_add": False, "event": False, "pin_drop": False, "near_me": True,
+    "campaign": False, "timer": False, "history": False, "palette": False, "groups": True,
 }
 
 # Directional glyphs mirror in RTL layouts (DESIGN_SPEC §7.3); device and media glyphs do not.

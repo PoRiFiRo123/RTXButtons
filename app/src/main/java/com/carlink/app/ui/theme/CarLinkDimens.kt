@@ -73,11 +73,12 @@ val LocalUiProfile = staticCompositionLocalOf { UiProfile.HANDHELD }
 
 /** Graphite and Ion shapes: large automotive radii; buttons and chips are pills. */
 val CarLinkShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(24.dp),
-    large = RoundedCornerShape(32.dp),
-    extraLarge = RoundedCornerShape(40.dp),
+    // MotoPlay: the shared look's radii (cards 22, sheets 28).
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 /** Inter v4 (SIL OFL 1.1, assets/licenses/Inter-OFL.txt), subset to the characters CarLink uses. */

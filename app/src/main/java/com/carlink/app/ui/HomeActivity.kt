@@ -29,11 +29,13 @@ class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) { consumeAutoPhone(intent); consumeRecovery(intent); consumeCarSettings(intent); consumeMap(intent) }
+        com.carlink.app.rides.Rides.init(this)
+        if (savedInstanceState == null) { consumeAutoPhone(intent); consumeRecovery(intent); consumeCarSettings(intent); consumeMap(intent); consumeRides(intent) }
         setContent {
             val display by vm.display.collectAsStateWithLifecycle()
             val profile = remember(display.uiProfileMode) { UiProfileDetector.detect(this, display.uiProfileMode) }
-            CarLinkTheme(profile, display.themeMode, display.interfaceScale, display.liteRendering) {
+            CarLinkTheme(profile, display.themeMode, display.interfaceScale, display.liteRendering,
+                display.accent, display.customAccent?.let { androidx.compose.ui.graphics.Color(it) }) {
                 androidx.compose.foundation.layout.Box {
                     CarLinkApp(vm, onExitToCarHome = ::exitToCarHome)
                     UpdatePrompt()
@@ -70,6 +72,7 @@ class HomeActivity : ComponentActivity() {
 
     override fun onPause() {
         window.decorView.removeCallbacks(autoUpdateCheck)
+        com.carlink.app.rides.Rides.setForeground(false)
         super.onPause()
     }
 
@@ -82,6 +85,7 @@ class HomeActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        com.carlink.app.rides.Rides.setForeground(true)
         // After Connection.onHomeShown below had its chance to start a session, and after startup.
         window.decorView.postDelayed(autoUpdateCheck, UPDATE_CHECK_DELAY_MILLIS)
         // After the first frames: the ":aa" process start competes with Home's first draw (CarLinkApplication.deferStartupWork).
@@ -103,14 +107,37 @@ class HomeActivity : ComponentActivity() {
         consumeRecovery(intent)
         consumeCarSettings(intent)
         consumeMap(intent)
+        consumeRides(intent)
     }
 
+    /**
+     * MotoPlay Rides: Google sign-in's redirect, an invite link (motoplay://join/CODE), a Rides
+     * notification (page=rides). During a live trip the bike screen's Map tile opens the riders map.
+     */
+    private fun consumeRides(intent: Intent) {
+        val data = intent.data
+        if (data != null && data.scheme == "motoplay") {
+            intent.data = null
+            if (com.carlink.app.rides.Rides.onAuthRedirect(data)) { vm.ridesRequest.value = "rides"; return }
+            if (data.host == "join") {
+                val code = data.lastPathSegment ?: data.getQueryParameter("code")
+                if (!code.isNullOrBlank()) vm.ridesRequest.value = "join:$code"
+            }
+            return
+        }
+        if (intent.getStringExtra("page") == PAGE_RIDES) {
+            intent.removeExtra("page")
+            vm.ridesRequest.value = if (com.carlink.app.rides.Rides.state.value.liveTrip != null) "live" else "rides"
+        }
+    }
     /** MotoPlay: the switcher's Map tile (over a running projection) and the bike starting open the ride map. */
     private fun consumeMap(intent: Intent) {
         if (intent.getStringExtra("page") != PAGE_MAP) return
         intent.removeExtra("page")
         vm.mapFromCar.value = Connection.get(this).state.value is com.carlink.core.connection.SessionState.Active
-        vm.mapRequested.value = true
+        // During a live trip the Map tile shows the riders; otherwise the ride map.
+        if (com.carlink.app.rides.Rides.state.value.liveTrip != null) vm.ridesRequest.value = "live"
+        else vm.mapRequested.value = true
     }
 
     /** The car tile in CarPlay / Android Auto opens Settings; the phone session keeps running. */
@@ -156,6 +183,12 @@ class HomeActivity : ComponentActivity() {
 
         /** MotoPlay: the ride map's page name. */
         private const val PAGE_MAP = "map"
+
+        /** MotoPlay Rides (its notifications). */
+        private const val PAGE_RIDES = "rides"
+
+        fun ridesIntent(context: Context): Intent = intent(context).putExtra("page", PAGE_RIDES)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
 
         /** MotoPlay: the ride map, over a running projection or from the background (switcher, BikeLink). */
         fun mapIntent(context: Context): Intent = intent(context).putExtra("page", PAGE_MAP)

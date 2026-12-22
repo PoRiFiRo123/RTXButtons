@@ -10,6 +10,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.remember
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +42,12 @@ enum class Route {
     SETUP_PAIR,
     /** MotoPlay: the neon ride map (ui/ridemap; Home's Map button, the dial, the switcher, bike start). */
     RIDE_MAP,
+    /** MotoPlay Rides: groups, trips and the live riders map (ui/rides), a tab next to Home and Settings. */
+    RIDES,
 }
+
+/** The tab bar's tabs: Home, Rides and Settings, each a root under Home. */
+internal val TAB_ROUTES = setOf(Route.HOME, Route.RIDES, Route.SETTINGS)
 
 /** Back on Settings that the car tile opened goes back to the phone's picture while it is live. */
 internal fun backReturnsToProjection(route: Route, fromCar: Boolean, live: Boolean) =
@@ -84,6 +92,31 @@ fun CarLinkApp(vm: CarLinkViewModel, onExitToCarHome: () -> Unit) {
     }
 
     val openSettings: (SettingsCategory) -> Unit = { category -> navigate(Route.SETTINGS); settingsStart = category }
+
+    // MotoPlay Rides: requests from outside (sign-in redirect, invite links, notifications, the
+    // bike screen's Map tile during a live trip) open the Rides tab.
+    var ridesJoin by rememberSaveable { mutableStateOf<String?>(null) }
+    var ridesLive by rememberSaveable { mutableStateOf(false) }
+    var ridesAtRoot by remember { mutableStateOf(true) }
+    val ridesRequest by vm.ridesRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(ridesRequest) {
+        val request = ridesRequest ?: return@LaunchedEffect
+        vm.ridesRequest.value = null
+        when {
+            request == "live" -> ridesLive = true
+            request.startsWith("join:") -> ridesJoin = request.removePrefix("join:")
+        }
+        stack = listOf(Route.HOME, Route.RIDES)
+    }
+    val tabbed = route in TAB_ROUTES && stack.size <= 2 && !fromCar && (route != Route.RIDES || ridesAtRoot)
+    val selectTab: (String) -> Unit = { key ->
+        stack = when (key) {
+            "rides" -> listOf(Route.HOME, Route.RIDES)
+            "settings" -> { settingsStart = null; listOf(Route.HOME, Route.SETTINGS) }
+            else -> listOf(Route.HOME)
+        }
+    }
+    val barSpace = com.carlink.app.ui.premium.tabBarSpace()
     BackHandler(enabled = route != Route.HOME) { back() }
     BackHandler(enabled = route == Route.HOME) { onExitToCarHome() }
 
@@ -111,8 +144,18 @@ fun CarLinkApp(vm: CarLinkViewModel, onExitToCarHome: () -> Unit) {
                 },
                 label = "route",
             ) { current ->
+                // Tab roots leave room for the floating tab bar (Rides scrolls under it).
+                val pad = if (current in TAB_ROUTES && current != Route.RIDES && tabbed) barSpace else 0.dp
+                Box(Modifier.fillMaxSize().padding(bottom = pad)) {
                 when (current) {
                     Route.HOME -> HomeScreen(vm, navigate = navigate)
+                    Route.RIDES -> com.carlink.app.ui.rides.RidesScreen(
+                        bottomInset = barSpace, joinCode = ridesJoin, openLive = ridesLive,
+                        onConsumed = { ridesJoin = null; ridesLive = false },
+                        onAtRoot = { ridesAtRoot = it },
+                        onLeaveLive = {
+                            if (mapFromCar && link.stage == LinkStage.CONNECTED) { vm.mapFromCar.value = false; vm.returnToProjection() }
+                        })
                     Route.SETTINGS -> SettingsScreen(vm, onBack = back, navigate = navigate, startCategory = settingsStart)
                     Route.DIAGNOSTICS -> DiagnosticsScreen(vm, onBack = back, openSettings = openSettings)
                     Route.ABOUT -> AboutScreen(onBack = back)
@@ -122,6 +165,23 @@ fun CarLinkApp(vm: CarLinkViewModel, onExitToCarHome: () -> Unit) {
                             else com.carlink.app.ui.setup.SetupStep.WELCOME,
                         onExit = { stack = listOf(Route.HOME) })
                 }
+                }
+            }
+            if (tabbed) {
+                com.carlink.app.ui.premium.FloatingTabBar(
+                    listOf(
+                        com.carlink.app.ui.premium.TabItem("home", androidx.compose.ui.res.stringResource(com.carlink.app.R.string.carlink_tab_home),
+                            com.carlink.app.R.drawable.carlink_ic_home, com.carlink.app.R.drawable.carlink_ic_home_filled),
+                        com.carlink.app.ui.premium.TabItem("rides", androidx.compose.ui.res.stringResource(com.carlink.app.R.string.carlink_tab_rides),
+                            com.carlink.app.R.drawable.carlink_ic_groups, com.carlink.app.R.drawable.carlink_ic_groups_filled),
+                        com.carlink.app.ui.premium.TabItem("settings", androidx.compose.ui.res.stringResource(com.carlink.app.R.string.carlink_tab_settings),
+                            com.carlink.app.R.drawable.carlink_ic_settings, com.carlink.app.R.drawable.carlink_ic_settings_filled),
+                    ),
+                    selected = when (route) { Route.RIDES -> "rides"; Route.SETTINGS -> "settings"; else -> "home" },
+                    onSelect = selectTab,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                        .navigationBarsPadding().padding(bottom = 12.dp),
+                )
             }
         }
     }

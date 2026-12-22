@@ -97,31 +97,18 @@ import kotlin.random.Random
 fun Atmosphere(modifier: Modifier = Modifier, glow: Color = Color.Transparent, glowCenter: Offset = Offset(0.72f, 0.55f),
                lightCenter: Offset = Offset(0.08f, -0.1f), glowRadius: Float? = null, floor: Boolean = false,
                content: @Composable BoxScope.() -> Unit) {
-    val colors = CarLinkTokens.colors
+    // MotoPlay's shared look: a plain canvas (true black / grouped gray). The canvas is still the
+    // backdrop that floating glass (the tab bar, map buttons) blurs; cards on it are solid.
     val base = MaterialTheme.colorScheme.background
     if (LocalLiteRendering.current) {
         Box(modifier.background(base), content = content)
         return
     }
-    val animatedGlow = animateColorAsState(glow, tween(if (LocalReduceMotion.current) 0 else 600), label = "glow")
-    val noise = rememberNoise()
-    val dark = base.luminance() < 0.5f
-    val floorColor = if (dark) Color.Black.copy(alpha = 0.45f) else colors.atmosphereFill
-    // MotoPlay: two soft colour fields under the glass, so Liquid Glass has something to refract.
-    val scheme = MaterialTheme.colorScheme
-    val aurora = listOf(scheme.primary.copy(alpha = if (dark) 0.22f else 0.14f),
-        scheme.tertiary.copy(alpha = if (dark) 0.18f else 0.12f))
-    // MotoPlay: the canvas is captured as the Liquid Glass backdrop (LiquidGlass.kt) for the glass above it.
     val backdrop = rememberHazeState()
     Box(modifier.background(base)) {
-        Spacer(
-            Modifier
-                .matchParentSize()
-                .atmosphere(colors.atmosphereLight, colors.atmosphereFill, animatedGlow, glowCenter, glowRadius, lightCenter,
-                    if (floor) floorColor else Color.Transparent, noise, aurora)
-                .hazeSource(backdrop),
-        )
-        CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { this@Box.content() }
+        Box(Modifier.matchParentSize().hazeSource(backdrop)) {
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) { content() }
+        }
     }
 }
 
@@ -179,7 +166,10 @@ private fun rememberNoise(): ImageBitmap = remember {
     android.graphics.Bitmap.createBitmap(pixels, size, size, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
-/** Glass: a faint white fill with a top-lit 1dp edge (white 16% → 4%). */
+/**
+ * A card: a solid surface (#1C1C1E dark, white light) with the shared look's 22dp corners. The
+ * name is historical; real glass is kept for controls that float ([FloatingGlass]).
+ */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -193,15 +183,41 @@ fun GlassCard(
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier
-            .liquidGlass(shape)
             .clip(shape)
             .background(if (pressed) colors.glassFillPressed else colors.glassFill)
-            .border(glassBorder(), shape)
             .then(if (onClick != null) Modifier.clickable(interaction, indication = androidx.compose.material3.ripple(),
                 role = Role.Button, onClick = onClick) else Modifier)
             .padding(contentPadding),
     ) {
-        // Glass is not a Material Surface: give its text the theme's color instead of the black default.
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { content() }
+    }
+}
+
+/**
+ * Glass for a control that floats over content (tab bar, round buttons, map controls): blurs the
+ * canvas behind it where one is available, over a translucent tint and a hairline edge.
+ */
+@Composable
+fun FloatingGlass(
+    modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
+    onClick: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val colors = CarLinkTokens.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    Box(
+        modifier
+            .liquidGlass(shape)
+            .clip(shape)
+            .background(if (pressed) colors.glassFillPressed else colors.floating)
+            .border(1.dp, colors.hairline, shape)
+            .then(if (onClick != null) Modifier.clickable(interaction, indication = androidx.compose.material3.ripple(),
+                role = Role.Button, onClick = onClick) else Modifier)
+            .padding(contentPadding),
+    ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { content() }
     }
 }
@@ -349,7 +365,7 @@ fun IonButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 @Composable
 fun RoundGlassIconButton(@DrawableRes icon: Int, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val dimens = CarLinkTokens.dimens
-    GlassCard(modifier.size(dimens.minTouch), shape = CircleShape, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
+    FloatingGlass(modifier.size(dimens.minTouch), shape = CircleShape, onClick = onClick) {
         Icon(painterResource(icon), contentDescription, Modifier.align(Alignment.Center).size(dimens.iconSecondary * 0.9f),
             tint = MaterialTheme.colorScheme.onSurface)
     }
@@ -359,14 +375,19 @@ fun RoundGlassIconButton(@DrawableRes icon: Int, contentDescription: String, onC
 @Composable
 fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
     val dimens = CarLinkTokens.dimens
-    GlassCard(modifier.defaultMinSize(minHeight = dimens.secondaryButton), shape = CircleShape, onClick = onClick,
-        contentPadding = PaddingValues(horizontal = dimens.gutter * 1.25f, vertical = 10.dp)) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val fill = CarLinkTokens.colors.fill
+    Box(modifier.defaultMinSize(minHeight = dimens.secondaryButton).clip(CircleShape)
+        .background(if (pressed) fill.copy(alpha = (fill.alpha * 1.8f).coerceAtMost(1f)) else fill)
+        .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
+        .padding(horizontal = dimens.gutter * 1.25f, vertical = 10.dp)) {
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(painterResource(icon), null, Modifier.size(dimens.iconTertiary + 4.dp), tint = MaterialTheme.colorScheme.onSurface)
+                Icon(painterResource(icon), null, Modifier.size(dimens.iconTertiary + 4.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(10.dp))
             }
-            Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
+            Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 2)
         }
     }
 }

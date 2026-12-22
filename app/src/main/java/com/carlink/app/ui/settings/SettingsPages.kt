@@ -311,6 +311,12 @@ private fun GeneralEssentials(ui: SettingsUi, actions: SettingsActions, openShee
             { openSheet(SheetKey.of(EssentialSheet.APPEARANCE)) },
             description = stringResource(R.string.carlink_settings_appearance_detail), icon = themeIcon(d.themeMode))
         GroupDivider()
+        // MotoPlay: one accent, chosen by the rider (as in the user's other apps).
+        var accentSheet by remember { mutableStateOf(false) }
+        ChoiceRow(stringResource(R.string.carlink_settings_accent), d.accent.label, { accentSheet = true },
+            description = stringResource(R.string.carlink_settings_accent_detail), icon = R.drawable.carlink_ic_palette)
+        if (accentSheet) AccentSheet(d.accent, d.customAccent, onSelect = { a, c -> actions.setAccent(a, c) }, onDismiss = { accentSheet = false })
+        GroupDivider()
         ChoiceRow(stringResource(R.string.carlink_settings_layout), layoutLabel(d.uiProfileMode),
             { openSheet(SheetKey.of(EssentialSheet.LAYOUT)) },
             description = stringResource(R.string.carlink_settings_layout_detail), icon = layoutIcon(d.uiProfileMode))
