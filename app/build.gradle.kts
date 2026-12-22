@@ -79,6 +79,9 @@ android {
         versionCode = carLinkVersionCode(versionName!!)
         buildConfigField("String", "DIPLAY_VERSION_NAME", "\"$diPlayVersionName\"")
         buildConfigField("boolean", "RIDE_MAP", rideMap.toString())
+        // MotoPlay Rides (Supabase): filled in by CI's cloud job; empty = Rides says it isn't set up in this build.
+        buildConfigField("String", "SUPABASE_URL", "\"${System.getenv("MOTOPLAY_SUPABASE_URL") ?: ""}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${System.getenv("MOTOPLAY_SUPABASE_KEY") ?: ""}\"")
         if (rideMap) resValue("string", "mapbox_access_token", mapboxAccessToken)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

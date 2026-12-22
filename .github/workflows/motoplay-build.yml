@@ -20,9 +20,38 @@ env:
   MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
 
 jobs:
+  # Rides (groups, trips, live map) on Supabase: applies supabase/migrations, switches on Google sign-in and
+  # hands the project URL and public key to the app builds. Needs the SUPABASE_ACCESS_TOKEN secret (plus
+  # GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET for Google sign-in); without it the apps build without Rides.
+  cloud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      url: ${{ steps.setup.outputs.url }}
+      key: ${{ steps.setup.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Database test (local Postgres)
+        run: |
+          sudo apt-get install -y -qq postgresql-16 >/dev/null 2>&1 || true
+          sudo chmod -R a+rwX supabase
+          sudo -u postgres env PG_BIN=/usr/lib/postgresql/16/bin bash supabase/tests/run.sh
+      - id: setup
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/motoplay-')
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: python3 .github/scripts/supabase-setup.py
+
   build:
+    needs: cloud
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      MOTOPLAY_SUPABASE_URL: ${{ needs.cloud.outputs.url }}
+      MOTOPLAY_SUPABASE_KEY: ${{ needs.cloud.outputs.key }}
     steps:
       - uses: actions/checkout@v4
 
