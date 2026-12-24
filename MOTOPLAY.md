@@ -41,7 +41,7 @@ Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/..
 
 ## Build
 
-`.github/workflows/motoplay-build.yml` builds `MotoPlay.apk` on every push to `main` and publishes it as a release. Source builds carry no CarPlay identity; the workflow takes it from the official DiPlay release during the build, and only when this repository is private. It is never committed. **Keep this repository private.**
+`.github/workflows/motoplay-build.yml` builds `MotoPlay.apk` on every push to `main` and publishes it as a release. Source builds carry no CarPlay identity; the workflow takes it from the official DiPlay release during the build, and only when this repository is private. It is never committed. The repository is public, so builds carry no CarPlay identity (no CarPlay); make it private again to get CarPlay builds.
 
 ### Rides setup (once)
 

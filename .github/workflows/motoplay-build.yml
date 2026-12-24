@@ -97,7 +97,8 @@ jobs:
 
       # Source builds carry no CarPlay accessory identity. Take it from the official DiPlay
       # release APK at build time, outside the repository; it is never committed.
-      # Keep this repository private: the built APK contains that identity.
+      # Only while the repository is private: a public repository's builds go without it
+      # (no CarPlay; Android Auto, Rides and everything else work).
       - name: Fetch CarPlay identity from the official DiPlay release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -136,20 +137,20 @@ jobs:
           path: MotoPlay.apk
           retention-days: 14
 
-      # Releases of a private repository are visible only to people with access to it.
-      - name: Publish private release
+      # A public repository's release carries no CarPlay identity (see above).
+      - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ github.event.repository.private }}" != "true" ]; then
-            echo "Repository is public: not publishing a release with the CarPlay identity"; exit 0
+          if [ "${{ github.event.repository.private }}" = "true" ]; then
+            NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map."
+          else
+            NOTES="MotoPlay: Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map. Built from the public repository, so without CarPlay. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
           fi
           TAG="motoplay-build-${{ github.run_number }}"
           gh release create "$TAG" MotoPlay.apk \
-            --title "MotoPlay (build ${{ github.run_number }})" \
-            --notes "MotoPlay: CarPlay for iPhone and Android Auto for Android phones, with TVS RTX knob mode and the ride map." \
-            --latest
+            --title "MotoPlay (build ${{ github.run_number }})" --notes "$NOTES" --latest
 
   # MotoPlay for iPhone (apple/, SwiftUI): Rides with the same Supabase project. Unsigned archive,
   # ad-hoc signed .ipa (the Pi's sideloader re-signs it with a free Apple ID), unit tests and
@@ -247,7 +248,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
       - name: Publish the .ipa with the APK's release
-        if: github.ref == 'refs/heads/main' && github.event.repository.private
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
