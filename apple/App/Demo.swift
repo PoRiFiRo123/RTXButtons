@@ -10,7 +10,7 @@ enum Demo {
     return args[i + 1] == "bike" ? .bike : args[i + 1] == "trip" ? .trip("t1") : nil
   }
 
-  static let expenses = [Expense(id: "e1", paidBy: "u2", title: "Fuel for the car", paise: 180_000, shares: ["me", "u2", "u3"]),
+  static let expenses = [Expense(id: "e1", paidBy: "u2", title: "Fuel", paise: 180_000, shares: ["me", "u2", "u3"]),
                          Expense(id: "e2", paidBy: "me", title: "Breakfast", paise: 64_050, shares: ["me", "u2", "u3"])]
 
   @MainActor static func load(_ rides: Rides) {

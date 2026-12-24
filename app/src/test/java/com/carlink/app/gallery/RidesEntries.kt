@@ -64,7 +64,7 @@ private val previewRides = RidesState(
 )
 
 private val previewCosts = listOf(
-    Expense("e1", "t1", "u2", "Fuel for the car", 180_000, listOf("me", "u2", "u3")),
+    Expense("e1", "t1", "u2", "Fuel", 180_000, listOf("me", "u2", "u3")),
     Expense("e2", "t1", "me", "Breakfast", 64_050, listOf("me", "u2", "u3")),
 )
 

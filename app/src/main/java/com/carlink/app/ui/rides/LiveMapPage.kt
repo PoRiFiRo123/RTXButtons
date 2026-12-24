@@ -232,10 +232,10 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
                         }
                         Spacer(Modifier.width(12.dp))
                         if (mine != null) {
-                            BigButton(stringResource(R.string.carlink_rides_stop), { Rides.stopSharing() }, Modifier.width(if (car) 180.dp else 110.dp),
+                            BigButton(stringResource(R.string.carlink_rides_stop), { Rides.stopSharing() }, Modifier.width(if (car) 180.dp else 132.dp),
                                 color = CarLinkTokens.colors.red, tonal = true)
                         } else {
-                            BigButton(stringResource(R.string.carlink_rides_share), { shareSheet = true }, Modifier.width(if (car) 180.dp else 110.dp),
+                            BigButton(stringResource(R.string.carlink_rides_share), { shareSheet = true }, Modifier.width(if (car) 180.dp else 132.dp),
                                 icon = R.drawable.carlink_ic_near_me)
                         }
                     }
@@ -287,12 +287,12 @@ private fun VoiceRow(groupId: String) {
                 com.carlink.app.rides.VoiceCall.setMuted(!mine.muted)
             }
             Spacer(Modifier.width(10.dp))
-            BigButton(stringResource(R.string.carlink_voice_leave), { com.carlink.app.rides.VoiceCall.leave() }, Modifier.width(if (car) 180.dp else 110.dp),
+            BigButton(stringResource(R.string.carlink_voice_leave), { com.carlink.app.rides.VoiceCall.leave() }, Modifier.width(if (car) 180.dp else 132.dp),
                 color = CarLinkTokens.colors.red, tonal = true)
         } else BigButton(stringResource(R.string.carlink_rides_join), {
             if (com.carlink.app.rides.VoiceCall.allowed(context)) com.carlink.app.rides.VoiceCall.join(context, groupId)
             else ask.launch(android.Manifest.permission.RECORD_AUDIO)
-        }, Modifier.width(if (car) 180.dp else 110.dp), icon = R.drawable.carlink_ic_mic, tonal = true)
+        }, Modifier.width(if (car) 180.dp else 132.dp), icon = R.drawable.carlink_ic_mic, tonal = true)
     }
 }
 
