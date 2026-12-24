@@ -69,7 +69,10 @@ internal fun ridesEntries(): List<GalleryEntry> = listOf(
         Rides.preview(RidesState())
         with(HomeFakes) {
             Box(Modifier.fillMaxSize()) {
-                HomeContent(ui(phones = listOf(iphone, pixel)), actions)
+                // As in CarLinkApp: tab roots leave room for the bar.
+                Box(Modifier.fillMaxSize().padding(bottom = com.carlink.app.ui.premium.tabBarSpace())) {
+                    HomeContent(ui(phones = listOf(iphone, pixel)), actions)
+                }
                 FloatingTabBar(listOf(TabItem("home", "Home", R.drawable.carlink_ic_home, R.drawable.carlink_ic_home_filled),
                     TabItem("rides", "Rides", R.drawable.carlink_ic_groups, R.drawable.carlink_ic_groups_filled),
                     TabItem("settings", "Settings", R.drawable.carlink_ic_settings, R.drawable.carlink_ic_settings_filled)),

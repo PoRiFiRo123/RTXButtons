@@ -86,6 +86,8 @@ internal fun RidesPage(
 ) {
     val margin = pageMargin
     Atmosphere(Modifier.fillMaxSize()) {
+      // Text on the canvas (titles, section labels) takes the canvas's colour, not the default black.
+      androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Row(Modifier.fillMaxWidth().heightIn(min = CarLinkTokens.dimens.topBar).padding(horizontal = margin),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -108,6 +110,7 @@ internal fun RidesPage(
                 )
             }
         }
+      }
     }
 }
 
