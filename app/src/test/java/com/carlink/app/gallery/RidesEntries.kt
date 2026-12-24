@@ -83,6 +83,9 @@ private fun previewLog(): List<LogItem> {
     )
 }
 
+private val previewLive = previewRides.copy(trips = previewRides.trips.mapValues { (_, l) ->
+    l.map { if (it.id == "t1") it.copy(status = TripStatus.LIVE, startedAt = now) else it } })
+
 private val nav = RidesNav({}, {})
 
 private fun rides(name: String, state: RidesState, content: @Composable () -> Unit) =
@@ -93,6 +96,12 @@ internal fun ridesEntries(): List<GalleryEntry> = listOf(
     rides("home", previewRides) { RidesHome(previewRides, nav, 0.dp, null) {} },
     rides("group", previewRides) { GroupPage(previewRides, "g1", nav) },
     rides("trip", previewRides) { TripPage(previewRides, "t1", nav, previewCosts) },
+    rides("costs", previewRides) {
+        RidesPage("Nandi Hills sunrise", {}) {
+            com.carlink.app.ui.rides.CostsSection(previewRides, previewRides.trip("t1")!!, previewRides.members["g1"]!!, previewCosts)
+        }
+    },
+    rides("live", previewLive) { com.carlink.app.ui.rides.LiveMapPage(previewLive, "g1", "t1") {} },
     rides("bike", previewRides) { BikePage(previewRides, previewLog(), nav) },
     rides("rain", previewRides) {
         RidesPage("Nandi Hills sunrise", {}) {

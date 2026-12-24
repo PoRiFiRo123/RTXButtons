@@ -144,7 +144,7 @@ internal fun RidesHome(state: RidesState, nav: RidesNav, bottomInset: Dp, pendin
     RidesPage(stringResource(R.string.carlink_rides_title), onBack = null, bottomInset = bottomInset, trailing = {
         if (state.signedIn) {
             FloatingGlass(Modifier.size(CarLinkTokens.dimens.minTouch), onClick = { nav.open(RidesPageKey.Me) }) {
-                Avatar(state.me?.name ?: "", MaterialTheme.colorScheme.primary, CarLinkTokens.dimens.minTouch - 8.dp)
+                Box(Modifier.align(Alignment.Center)) { Avatar(state.me?.name ?: "", MaterialTheme.colorScheme.primary, CarLinkTokens.dimens.minTouch - 8.dp) }
             }
         }
     }) {

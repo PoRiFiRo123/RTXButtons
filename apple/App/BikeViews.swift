@@ -252,15 +252,13 @@ struct RideCard: View {
       Text(title).font(.system(size: 28, weight: .bold)).lineLimit(1)
       Text(at.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year())).font(.system(size: 15)).foregroundStyle(.white.opacity(0.7))
       Canvas { g, size in
-        guard path.count > 1 else { return }
-        let squeeze = cos(path.map(\.0).reduce(0, +) / Double(path.count) * .pi / 180)
-        let xs = path.map { $0.1 * squeeze }, ys = path.map { -$0.0 }
-        let w = max(xs.max()! - xs.min()!, 1e-6), h = max(ys.max()! - ys.min()!, 1e-6)
-        let k = min((size.width - 16) / w, (size.height - 16) / h)
-        let pts = zip(xs, ys).map { CGPoint(x: ($0 - xs.min()!) * k + (size.width - w * k) / 2, y: ($1 - ys.min()!) * k + (size.height - h * k) / 2) }
-        var line = Path(); line.addLines(pts)
+        let pts: [CGPoint] = Self.fit(path, into: size)
+        guard let first = pts.first, let last = pts.last, pts.count > 1 else { return }
+        var line = Path()
+        line.addLines(pts)
         g.stroke(line, with: .color(Color(hex: "#FF9F0A")), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
-        for (p, c) in [(pts.first!, Color(hex: "#30D158")), (pts.last!, Color.white)] { g.fill(Path(ellipseIn: CGRect(x: p.x - 7, y: p.y - 7, width: 14, height: 14)), with: .color(c)) }
+        Self.dot(&g, first, Color(hex: "#30D158"))
+        Self.dot(&g, last, .white)
       }.frame(height: 260).padding(.vertical, 16)
       HStack {
         fact(String(format: "%.1f km", km), "Distance"); fact(Fmt.minutes(minutes), "Time riding")
@@ -269,6 +267,28 @@ struct RideCard: View {
       Text("MotoPlay").font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: "#FF9F0A")).padding(.top, 16)
     }
     .foregroundStyle(.white).padding(28).frame(width: 360).background(.black)
+  }
+
+  private static func dot(_ g: inout GraphicsContext, _ p: CGPoint, _ color: Color) {
+    g.fill(Path(ellipseIn: CGRect(x: p.x - 7, y: p.y - 7, width: 14, height: 14)), with: .color(color))
+  }
+
+  /// The route fitted into a box, true to shape (a degree of longitude is shorter away from the equator).
+  private static func fit(_ path: [(Double, Double)], into size: CGSize) -> [CGPoint] {
+    guard !path.isEmpty else { return [] }
+    let middle: Double = path.reduce(0.0) { $0 + $1.0 } / Double(path.count)
+    let squeeze: Double = cos(middle * .pi / 180)
+    let xs: [Double] = path.map { $0.1 * squeeze }
+    let ys: [Double] = path.map { -$0.0 }
+    let left: Double = xs.min() ?? 0, top: Double = ys.min() ?? 0
+    let w: Double = max((xs.max() ?? 0) - left, 1e-6), h: Double = max((ys.max() ?? 0) - top, 1e-6)
+    let k: Double = min((Double(size.width) - 16) / w, (Double(size.height) - 16) / h)
+    let dx: Double = (Double(size.width) - w * k) / 2, dy: Double = (Double(size.height) - h * k) / 2
+    return xs.indices.map { i in
+      let x: Double = (xs[i] - left) * k + dx
+      let y: Double = (ys[i] - top) * k + dy
+      return CGPoint(x: x, y: y)
+    }
   }
 
   private func fact(_ value: String, _ label: String) -> some View {
