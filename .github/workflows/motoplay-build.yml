@@ -97,16 +97,12 @@ jobs:
 
       # Source builds carry no CarPlay accessory identity. Take it from the official DiPlay
       # release APK at build time, outside the repository; it is never committed.
-      # Only while the repository is private: a public repository's builds go without it
-      # (no CarPlay; Android Auto, Rides and everything else work).
+      # The owner's decision (24 Dec 2026): include it in public builds too, as DiPlay's own releases do.
       - name: Fetch CarPlay identity from the official DiPlay release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          if [ "${{ github.event.repository.private }}" != "true" ]; then
-            echo "Repository is public: building without the CarPlay identity"; exit 0
-          fi
           mkdir -p "$RUNNER_TEMP/official" "$RUNNER_TEMP/runtime-assets/offline-mfi"
           TAG=$(gh api 'repos/shihabal3amri/DiPlay/releases?per_page=20' \
             --jq '[.[] | select(any(.assets[]; .name | endswith(".apk")))][0].tag_name')
@@ -137,17 +133,12 @@ jobs:
           path: MotoPlay.apk
           retention-days: 14
 
-      # A public repository's release carries no CarPlay identity (see above).
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "${{ github.event.repository.private }}" = "true" ]; then
-            NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map."
-          else
-            NOTES="MotoPlay: Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map. Built from the public repository, so without CarPlay. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
-          fi
+          NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
           TAG="motoplay-build-${{ github.run_number }}"
           gh release create "$TAG" MotoPlay.apk \
             --title "MotoPlay (build ${{ github.run_number }})" --notes "$NOTES" --latest
