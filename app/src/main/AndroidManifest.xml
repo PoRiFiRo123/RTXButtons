@@ -29,6 +29,8 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- MotoPlay: turn-by-turn opens the Google Maps app. -->
+        <package android:name="com.google.android.apps.maps" />
     </queries>
 
     <application
@@ -73,6 +75,9 @@
                 <data android:scheme="motoplay" android:host="join" />
             </intent-filter>
         </activity>
+
+        <!-- MotoPlay: the Google Maps key, from the build (app/build.gradle.kts). -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${googleMapsKey}" />
 
         <!-- MotoPlay Rides: shares this phone's position with a group during a trip or a manual share (rides/ShareService). -->
         <service

@@ -1,4 +1,5 @@
-import MapKit
+import CoreLocation
+import GoogleMaps
 import SwiftUI
 
 /// What the ride map draws for a rider or a place.
@@ -16,137 +17,158 @@ struct MapPin: Identifiable, Hashable {
 
 struct MapLine: Hashable { var points: [TrackPoint]; var hex: String }
 
+/// The Google Maps key (Shared/MapsConfig.swift, written by CI). Without one the maps say so.
+enum GoogleMapsKit {
+  static var configured: Bool { !MapsConfig.key.isEmpty }
+  private static let started: Bool = configured && GMSServices.provideAPIKey(MapsConfig.key)
+  /// Hands the key to the SDK once, before the first map.
+  @discardableResult static func start() -> Bool { started }
+}
+
 /// Moves the camera from outside (Follow me, Fit all, the place picker).
 @MainActor final class MapCamera {
-  weak var map: MKMapView?
+  weak var map: GMSMapView?
+  /// `span` is roughly how many metres of the map to show across.
   func center(_ lat: Double, _ lng: Double, span: Double? = nil) {
     guard let map else { return }
     let c = CLLocationCoordinate2D(latitude: lat, longitude: lng)
-    if let span { map.setRegion(MKCoordinateRegion(center: c, latitudinalMeters: span, longitudinalMeters: span), animated: true) }
-    else { map.setCenter(c, animated: true) }
+    guard let span else { map.animate(toLocation: c); return }
+    let zoom = GMSCameraPosition.zoom(at: c, forMeters: span, perPoints: max(map.bounds.width, 200))
+    map.animate(to: GMSCameraPosition(target: c, zoom: zoom))
   }
   func fit(_ points: [(Double, Double)]) {
     guard let map, !points.isEmpty else { return }
     if points.count == 1 { center(points[0].0, points[0].1, span: 2500); return }
-    var rect = MKMapRect.null
-    for p in points { rect = rect.union(MKMapRect(origin: MKMapPoint(CLLocationCoordinate2D(latitude: p.0, longitude: p.1)), size: MKMapSize(width: 1, height: 1))) }
-    map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 120, left: 60, bottom: 260, right: 60), animated: true)
+    var bounds = GMSCoordinateBounds()
+    for p in points {
+      // About 250 m around every point, so riders standing together don't zoom in to one house.
+      bounds = bounds.includingCoordinate(CLLocationCoordinate2D(latitude: p.0 - 0.0025, longitude: p.1 - 0.0025))
+        .includingCoordinate(CLLocationCoordinate2D(latitude: p.0 + 0.0025, longitude: p.1 + 0.0025))
+    }
+    map.animate(with: GMSCameraUpdate.fit(bounds, withPadding: 40))
   }
-  var centre: CLLocationCoordinate2D? { map?.centerCoordinate }
+  var centre: CLLocationCoordinate2D? { map?.camera.target }
 }
 
-/// The ride map: free OpenStreetMap data drawn by CARTO (light or dark, no key) over MapKit, the same
-/// basemap as Android, with the attribution OpenStreetMap and CARTO ask for.
-struct RideMapView: UIViewRepresentable {
+/// Google Maps with the riders, places and tracks on it, the same map as Android. `insets` keeps
+/// Google's logo and the camera clear of panels over the map (Google wants its logo visible).
+struct RideMapView: View {
   var pins: [MapPin]
   var lines: [MapLine] = []
   var camera: MapCamera
   var showsMe = true
+  var insets = UIEdgeInsets.zero
   var onUserPan: () -> Void = {}
-  @Environment(\.colorScheme) private var scheme
 
-  func makeCoordinator() -> Coordinator { Coordinator() }
-
-  func makeUIView(context: Context) -> MKMapView {
-    let map = MKMapView()
-    map.delegate = context.coordinator
-    map.showsUserLocation = showsMe
-    map.pointOfInterestFilter = .excludingAll
-    map.showsCompass = false
-    map.register(MKAnnotationView.self, forAnnotationViewWithReuseIdentifier: "pin")
-    camera.map = map
-    let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.panned(_:)))
-    pan.delegate = context.coordinator
-    map.addGestureRecognizer(pan)
-    let attribution = UILabel()
-    attribution.text = "© OpenStreetMap · © CARTO"
-    attribution.font = .systemFont(ofSize: 10)
-    attribution.textColor = .secondaryLabel
-    attribution.translatesAutoresizingMaskIntoConstraints = false
-    map.addSubview(attribution)
-    NSLayoutConstraint.activate([
-      attribution.leadingAnchor.constraint(equalTo: map.safeAreaLayoutGuide.leadingAnchor, constant: 8),
-      attribution.bottomAnchor.constraint(equalTo: map.safeAreaLayoutGuide.bottomAnchor, constant: -4),
-    ])
-    return map
-  }
-
-  func updateUIView(_ map: MKMapView, context: Context) {
-    let c = context.coordinator
-    c.onUserPan = onUserPan
-    let dark = scheme == .dark
-    if c.dark != dark {
-      c.dark = dark
-      map.removeOverlays(map.overlays.filter { $0 is MKTileOverlay })
-      let tiles = MKTileOverlay(urlTemplate: "https://a.basemaps.cartocdn.com/\(dark ? "dark_all" : "light_all")/{z}/{x}/{y}@2x.png")
-      tiles.canReplaceMapContent = true
-      tiles.maximumZ = 19
-      map.insertOverlay(tiles, at: 0, level: .aboveLabels)
-    }
-    // Lines are redrawn; pins are moved in place so they don't flicker every 5 s.
-    map.removeOverlays(map.overlays.filter { $0 is RideLine })
-    for line in lines where line.points.count > 1 {
-      let coords = line.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lng) }
-      let poly = RideLine(coordinates: coords, count: coords.count)
-      poly.hex = line.hex
-      map.addOverlay(poly, level: .aboveLabels)
-    }
-    var existing = Dictionary(uniqueKeysWithValues: map.annotations.compactMap { $0 as? PinAnnotation }.map { ($0.pin.id, $0) })
-    for pin in pins {
-      if let a = existing.removeValue(forKey: pin.id) {
-        let changed = a.pin != pin
-        a.coordinate = CLLocationCoordinate2D(latitude: pin.lat, longitude: pin.lng)
-        if changed {
-          a.pin = pin
-          if let v = map.view(for: a) { v.image = PinArt.image(pin, dark: dark) }
-        }
-      } else {
-        map.addAnnotation(PinAnnotation(pin))
-      }
-    }
-    map.removeAnnotations(Array(existing.values))
-  }
-
-  final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
-    var dark: Bool?
-    var onUserPan: () -> Void = {}
-
-    @objc func panned(_ g: UIPanGestureRecognizer) { if g.state == .began { onUserPan() } }
-    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
-
-    func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-      if let tiles = overlay as? MKTileOverlay { return MKTileOverlayRenderer(tileOverlay: tiles) }
-      if let line = overlay as? RideLine {
-        let r = MKPolylineRenderer(polyline: line)
-        r.strokeColor = UIColor(Color(hex: line.hex))
-        r.lineWidth = 4
-        r.lineCap = .round
-        return r
-      }
-      return MKOverlayRenderer(overlay: overlay)
-    }
-
-    func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
-      guard let a = annotation as? PinAnnotation else { return nil }
-      let v = mapView.dequeueReusableAnnotationView(withIdentifier: "pin", for: a)
-      v.image = PinArt.image(a.pin, dark: dark ?? false)
-      v.centerOffset = a.pin.kind == .place ? CGPoint(x: 0, y: -18) : CGPoint(x: 0, y: 14)
-      v.displayPriority = .required
-      v.zPriority = a.pin.kind == .place ? .min : .max
-      v.canShowCallout = false
-      return v
+  var body: some View {
+    if GoogleMapsKit.start() {
+      GoogleMapView(pins: pins, lines: lines, camera: camera, showsMe: showsMe, insets: insets, onUserPan: onUserPan)
+    } else {
+      Text("Google Maps isn't set up in this build. Add the GOOGLE_MAPS_IOS_KEY secret on GitHub and build again.")
+        .font(.subheadline).foregroundStyle(Theme.text2).multilineTextAlignment(.center).padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.fill)
     }
   }
 }
 
-final class RideLine: MKPolyline { var hex = "#0A84FF" }
+private struct GoogleMapView: UIViewRepresentable {
+  var pins: [MapPin]
+  var lines: [MapLine]
+  var camera: MapCamera
+  var showsMe: Bool
+  var insets: UIEdgeInsets
+  var onUserPan: () -> Void
+  @Environment(\.colorScheme) private var scheme
 
-final class PinAnnotation: NSObject, MKAnnotation {
-  var pin: MapPin
-  @objc dynamic var coordinate: CLLocationCoordinate2D
-  init(_ pin: MapPin) {
-    self.pin = pin
-    coordinate = CLLocationCoordinate2D(latitude: pin.lat, longitude: pin.lng)
+  func makeCoordinator() -> Coordinator { Coordinator() }
+
+  func makeUIView(context: Context) -> GMSMapView {
+    let options = GMSMapViewOptions()
+    // India until there is something to show.
+    options.camera = GMSCameraPosition(latitude: 20.5937, longitude: 78.9629, zoom: 4.5)
+    let map = GMSMapView(options: options)
+    map.delegate = context.coordinator
+    map.isMyLocationEnabled = showsMe
+    map.isTrafficEnabled = showsMe
+    map.settings.rotateGestures = false
+    map.settings.tiltGestures = false
+    return map
+  }
+
+  func updateUIView(_ map: GMSMapView, context: Context) {
+    let c = context.coordinator
+    camera.map = map
+    c.onUserPan = onUserPan
+    if map.padding != insets { map.padding = insets }
+    let dark = scheme == .dark
+    let restyle = c.dark != dark
+    if restyle { c.dark = dark; map.overrideUserInterfaceStyle = dark ? .dark : .light }
+    if c.lineData != lines {
+      c.lineData = lines
+      c.lines.forEach { $0.map = nil }
+      c.lines = lines.filter { $0.points.count > 1 }.map { line in
+        let path = GMSMutablePath()
+        for p in line.points { path.add(CLLocationCoordinate2D(latitude: p.lat, longitude: p.lng)) }
+        let poly = GMSPolyline(path: path)
+        poly.strokeColor = UIColor(Color(hex: line.hex))
+        poly.strokeWidth = 4
+        poly.map = map
+        return poly
+      }
+    }
+    // Pins move in place, so they don't flicker every 5 s.
+    let ids = Set(pins.map(\.id))
+    for (id, old) in c.markers where !ids.contains(id) { old.marker.map = nil; c.markers[id] = nil }
+    for pin in pins {
+      let at = CLLocationCoordinate2D(latitude: pin.lat, longitude: pin.lng)
+      if let old = c.markers[pin.id] {
+        old.marker.position = at
+        var moved = old.pin
+        moved.lat = pin.lat; moved.lng = pin.lng
+        if restyle || moved != pin { old.marker.icon = PinArt.image(pin, dark: dark) }
+        c.markers[pin.id] = (pin, old.marker)
+      } else {
+        let marker = GMSMarker(position: at)
+        marker.icon = PinArt.image(pin, dark: dark)
+        marker.groundAnchor = CGPoint(x: 0.5, y: pin.kind == .place ? 0.98 : 0.27)
+        marker.zIndex = pin.kind == .place ? 0 : 1
+        marker.map = map
+        c.markers[pin.id] = (pin, marker)
+      }
+    }
+  }
+
+  @MainActor final class Coordinator: NSObject, GMSMapViewDelegate {
+    var dark: Bool?
+    var lineData: [MapLine] = []
+    var lines: [GMSPolyline] = []
+    var markers: [String: (pin: MapPin, marker: GMSMarker)] = [:]
+    var onUserPan: () -> Void = {}
+
+    func mapView(_ mapView: GMSMapView, willMove gesture: Bool) { if gesture { onUserPan() } }
+    /// The name is already on the pin: no info window, no jump.
+    func mapView(_ mapView: GMSMapView, didTap marker: GMSMarker) -> Bool { true }
+  }
+}
+
+/// Turn-by-turn in Google Maps (two-wheeler), the same links as Android's rides/GoogleMapsApp.kt: the
+/// Google Maps app when it is installed, else the browser.
+enum GoogleMapsApp {
+  static func spot(_ p: Place) -> String? {
+    if let lat = p.lat, let lng = p.lng { return "\(lat),\(lng)" }
+    let name = p.name.trimmingCharacters(in: .whitespaces)
+    return name.isEmpty ? nil : name
+  }
+
+  static func routeURL(to place: Place, via: [Place] = []) -> URL? {
+    guard let destination = spot(place) else { return nil }
+    var c = URLComponents(string: "https://www.google.com/maps/dir/")
+    c?.queryItems = [URLQueryItem(name: "api", value: "1"), URLQueryItem(name: "destination", value: destination),
+                     URLQueryItem(name: "travelmode", value: "two-wheeler"), URLQueryItem(name: "dir_action", value: "navigate")]
+    // Google Maps takes at most nine stops in a link.
+    let stops = via.compactMap(spot).prefix(9)
+    if !stops.isEmpty { c?.queryItems?.append(URLQueryItem(name: "waypoints", value: stops.joined(separator: "|"))) }
+    return c?.url
   }
 }
 

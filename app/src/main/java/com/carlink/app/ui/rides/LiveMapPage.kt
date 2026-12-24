@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -82,6 +84,10 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var banner by remember { mutableStateOf<String?>(null) }
     var shareSheet by remember { mutableStateOf(false) }
+    // How far up the bottom panel reaches: the map keeps its logo and riders above it.
+    var panelTop by remember { mutableStateOf(0.dp) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val traffic = remember { com.carlink.app.settings.RideMapPrefs.traffic(context) }
     val car = CarLinkTokens.profile == UiProfile.CAR
 
     DisposableEffect(groupId) { val stop = Rides.watch(groupId); onDispose { stop() } }
@@ -126,7 +132,9 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
     }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        OsmMap(Modifier.fillMaxSize(), pins, emptyList(), dark, camera, start = everyone.firstOrNull(), onUserPan = { follow = false })
+        RidersMap(Modifier.fillMaxSize(), pins, dark = dark, camera = camera, start = everyone.firstOrNull(),
+            insets = androidx.compose.foundation.layout.PaddingValues(top = CarLinkTokens.dimens.minTouch + 40.dp, bottom = panelTop),
+            traffic = traffic, onUserPan = { follow = false })
 
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(if (car) 20.dp else 12.dp)) {
             // Top: back, title, sharing state.
@@ -176,7 +184,10 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
             }
             Spacer(Modifier.height(10.dp))
             // Bottom panel: messages and my sharing.
-            GlassCard(Modifier.fillMaxWidth().widthIn(max = 900.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(if (car) 18.dp else 12.dp)) {
+            GlassCard(Modifier.fillMaxWidth().widthIn(max = 900.dp).onGloballyPositioned { c ->
+                val root = generateSequence(c.parentLayoutCoordinates) { it.parentLayoutCoordinates }.last()
+                panelTop = with(density) { (root.size.height - c.positionInRoot().y).coerceAtLeast(0f).toDp() }
+            }, contentPadding = androidx.compose.foundation.layout.PaddingValues(if (car) 18.dp else 12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (trip != null) {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

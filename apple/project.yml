@@ -13,11 +13,19 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
+packages:
+  # Google Maps, the same map as Android (Rides, trips, the place picker).
+  GoogleMapsSDK:
+    url: https://github.com/googlemaps/ios-maps-sdk
+    exactVersion: 11.4.0
 targets:
   MotoPlay:
     type: application
     platform: iOS
     sources: [App, Shared]
+    dependencies:
+      - package: GoogleMapsSDK
+        product: GoogleMaps
     info:
       path: App/Info.plist
       properties:
@@ -44,6 +52,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
+        # Google Maps adds methods to system classes.
+        OTHER_LDFLAGS: [$(inherited), -ObjC]
   MotoPlayTests:
     type: bundle.unit-test
     platform: iOS

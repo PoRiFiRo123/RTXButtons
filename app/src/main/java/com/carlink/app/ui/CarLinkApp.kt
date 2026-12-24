@@ -40,7 +40,7 @@ enum class Route {
     SETUP,
     /** The setup's pairing step (Home's "Pair a phone"). */
     SETUP_PAIR,
-    /** MotoPlay: the neon ride map (ui/ridemap; Home's Map button, the dial, the switcher, bike start). */
+    /** MotoPlay: the Map, on Google Maps (ui/ridemap; Home's Map button, the dial, the switcher, bike start). */
     RIDE_MAP,
     /** MotoPlay Rides: groups, trips and the live riders map (ui/rides), a tab next to Home and Settings. */
     RIDES,

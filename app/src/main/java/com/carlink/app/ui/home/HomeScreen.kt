@@ -774,7 +774,7 @@ private fun ColumnScope.HeroCopy(mode: HomeMode, ui: HomeUi, actions: HomeAction
             HomeMode.READY_EMPTY -> {
                 if (!ui.bluetoothViaModule) GlassButton(stringResource(R.string.carlink_home_pair_action),
                     actions::pairPhone, icon = R.drawable.carlink_ic_bluetooth)
-                // MotoPlay: the neon ride map, without a phone.
+                // MotoPlay: the Map, without a phone.
                 GlassButton(stringResource(R.string.carlink_map), { actions.navigate(Route.RIDE_MAP) },
                     icon = R.drawable.carlink_ic_navigation)
             }

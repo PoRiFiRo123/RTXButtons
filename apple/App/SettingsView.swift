@@ -1,3 +1,4 @@
+import GoogleMaps
 import SwiftUI
 
 /// Appearance (light/dark, accent), your rider profile and account, and what this app is.
@@ -49,7 +50,10 @@ struct SettingsView: View {
         Section {
           LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
           LabeledContent("Build", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")
-          LabeledContent("Map", value: "© OpenStreetMap · © CARTO")
+          NavigationLink("Google Maps licences") {
+            ScrollView { Text(GMSServices.openSourceLicenseInfo()).font(.caption2.monospaced()).padding(16).textSelection(.enabled) }
+              .navigationTitle("Google Maps").navigationBarTitleDisplayMode(.inline)
+          }
         } header: { Text("About") } footer: {
           Text("MotoPlay for iPhone carries Rides: riding groups, trips and the live map. CarPlay and Android Auto on the bike screen are the Android app.")
         }

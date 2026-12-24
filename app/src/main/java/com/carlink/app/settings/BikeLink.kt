@@ -45,7 +45,7 @@ object BikeLink {
     private val openMap = Runnable {
         val context = appContext ?: return@Runnable
         val state = Connection.get(context).state.value
-        if (com.carlink.app.BuildConfig.RIDE_MAP && RideMapPrefs.openOnBikeStart(context) &&
+        if (com.carlink.app.BuildConfig.GOOGLE_MAPS && RideMapPrefs.openOnBikeStart(context) &&
             (state is SessionState.Idle || state is SessionState.Failed || state is SessionState.Blocked)) {
             EventLog.add("CarLink", "bike on ${MAP_DELAY_MS / 1000} s without a phone: opening the map")
             runCatching { context.startActivity(com.carlink.app.ui.HomeActivity.mapIntent(context)) }

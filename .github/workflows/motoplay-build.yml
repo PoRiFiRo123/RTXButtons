@@ -12,12 +12,10 @@ on:
 permissions:
   contents: write
 
-# The ride map (Mapbox) is built in when these repository secrets exist: MAPBOX_DOWNLOADS_TOKEN
-# (secret token, Downloads:Read scope) and MAPBOX_ACCESS_TOKEN (public token). Without them the APK
-# is built without the map.
+# Google Maps keys (repository secrets): GOOGLE_MAPS_ANDROID_KEY for the APK, GOOGLE_MAPS_IOS_KEY for the
+# iPhone app. Without them the apps build and the maps say they aren't set up.
 env:
-  MAPBOX_DOWNLOADS_TOKEN: ${{ secrets.MAPBOX_DOWNLOADS_TOKEN }}
-  MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
+  GOOGLE_MAPS_ANDROID_KEY: ${{ secrets.GOOGLE_MAPS_ANDROID_KEY }}
 
 jobs:
   # Rides (groups, trips, live map) on Supabase: applies supabase/migrations, switches on Google sign-in and
@@ -121,7 +119,9 @@ jobs:
       - name: Build MotoPlay debug APK
         run: |
           chmod +x gradlew
-          if [ -n "$MAPBOX_DOWNLOADS_TOKEN" ]; then echo "Ride map: built in (Mapbox)"; else echo "Ride map: not built (no MAPBOX_DOWNLOADS_TOKEN secret)"; fi
+          if [ -n "$GOOGLE_MAPS_ANDROID_KEY" ]; then echo "Google Maps: built in"; else echo "Google Maps: not set up (no GOOGLE_MAPS_ANDROID_KEY secret)"; fi
+          echo "For the key's Android restriction: package com.nishit.motoplay,"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep "SHA1:"
           ./gradlew :app:assembleDebug --stacktrace
           ls -la app/build/outputs/apk/debug/
           # One APK per build, whatever the output name.
@@ -138,7 +138,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and the ride map. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
+          NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and Google Maps. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
           TAG="motoplay-build-${{ github.run_number }}"
           gh release create "$TAG" MotoPlay.apk \
             --title "MotoPlay (build ${{ github.run_number }})" --notes "$NOTES" --latest
@@ -160,8 +160,11 @@ jobs:
         env:
           URL: ${{ needs.cloud.outputs.url }}
           KEY: ${{ needs.cloud.outputs.key }}
+          MAPS_KEY: ${{ secrets.GOOGLE_MAPS_IOS_KEY }}
         run: |
           printf '// Written by CI (motoplay-build.yml). Public values: the data is guarded by row level security.\nenum RidesConfig {\n  static let url = "%s"\n  static let key = "%s"\n}\n' "$URL" "$KEY" > Shared/RidesConfig.swift
+          printf '// Written by CI (motoplay-build.yml).\nenum MapsConfig {\n  static let key = "%s"\n}\n' "$MAPS_KEY" > Shared/MapsConfig.swift
+          if [ -n "$MAPS_KEY" ]; then echo "Google Maps: built in"; else echo "Google Maps: not set up (no GOOGLE_MAPS_IOS_KEY secret)"; fi
           if [ -n "$URL" ]; then echo "Rides: built in"; else echo "Rides: not set up (no SUPABASE_ACCESS_TOKEN)"; fi
       - name: Generate the Xcode project
         run: brew install xcodegen >/dev/null && xcodegen generate
@@ -178,6 +181,8 @@ jobs:
       - name: Ad-hoc sign and package the .ipa
         run: |
           APP=$(ls -d build/app.xcarchive/Products/Applications/*.app | head -1)
+          # Anything embedded is signed before the app around it.
+          find "$APP/Frameworks" -maxdepth 1 -mindepth 1 2>/dev/null | while read -r f; do codesign --force --sign - "$f"; done
           codesign --force --sign - "$APP"
           mkdir -p Payload && cp -R "$APP" Payload/ && zip -qry ../MotoPlay.ipa Payload
           ls -la ../MotoPlay.ipa

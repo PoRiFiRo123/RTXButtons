@@ -4,13 +4,14 @@ import SwiftUI
 /// A trip: when and where, the route map, RSVP, start/end for organisers, and after it, the stats.
 struct TripView: View {
   @Environment(Rides.self) private var rides
+  @Environment(\.openURL) private var openURL
   @Environment(\.dismiss) private var dismiss
   var tripId: String
   @State private var stats: [RiderStat]?
   @State private var track: [TrackPoint] = []
   @State private var confirm: String?
   @State private var goLive = false
-  private let camera = MapCamera()
+  @State private var camera = MapCamera()
 
   var body: some View {
     if let trip = rides.trip(tripId) {
@@ -49,9 +50,23 @@ struct TripView: View {
             VStack(spacing: 0) {
               ForEach(Array(places.enumerated()), id: \.offset) { i, p in
                 if i > 0 { Divider().padding(.leading, 62) }
-                Row(title: p.place.name.isEmpty ? "Pinned place" : p.place.name, subtitle: p.kind, chevron: false) { Badge(letter: p.letter, hex: p.hex) }
+                // A tap rides there: Google Maps, turn by turn.
+                let link = GoogleMapsApp.routeURL(to: p.place)
+                Button { if let link { openURL(link) } } label: {
+                  Row(title: p.place.name.isEmpty ? "Pinned place" : p.place.name, subtitle: p.kind, chevron: false) {
+                    Badge(letter: p.letter, hex: p.hex)
+                  } trailing: {
+                    if link != nil { Image(systemName: "arrow.triangle.turn.up.right.circle.fill").font(.title3).foregroundStyle(Accent.color) }
+                  }
+                }.buttonStyle(.plain).disabled(link == nil).accessibilityHint("Navigate in Google Maps")
               }
             }.background(Theme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            let via = [trip.meet].compactMap { $0 } + trip.stops
+            if trip.status != .done, !via.isEmpty, let end = trip.dest, let route = GoogleMapsApp.routeURL(to: end, via: via) {
+              Button { openURL(route) } label: {
+                Label("Ride this route in Google Maps", systemImage: "map").frame(maxWidth: .infinity).padding(.vertical, 6)
+              }.buttonStyle(.bordered)
+            }
           }
 
           switch trip.status {
@@ -250,32 +265,32 @@ struct PlacePicker: View {
   var initial: Place?
   var onPick: (Place) -> Void
   @State private var name = ""
-  private let camera = MapCamera()
+  @State private var camera = MapCamera()
 
   var body: some View {
     NavigationStack {
-      ZStack {
-        RideMapView(pins: [], camera: camera).ignoresSafeArea(edges: .bottom)
-        Image(systemName: "mappin").font(.system(size: 40, weight: .bold)).foregroundStyle(Accent.color).offset(y: -20).allowsHitTesting(false)
-        VStack {
-          Spacer()
-          HStack {
-            Spacer()
-            Button { if let l = CLLocationManager().location { camera.center(l.coordinate.latitude, l.coordinate.longitude, span: 1500) } } label: {
-              Image(systemName: "location.fill").font(.title3).frame(width: 48, height: 48)
-            }.glassCircle()
-          }
-          VStack(spacing: 10) {
-            TextField("Name of the place", text: $name).textFieldStyle(.roundedBorder)
-            Button {
-              if let c = camera.centre { onPick(Place(name: name.trimmingCharacters(in: .whitespaces), lat: c.latitude, lng: c.longitude)) }
-              dismiss()
-            } label: { Text("Use this place").bold().frame(maxWidth: .infinity).padding(.vertical, 6) }
-              .buttonStyle(.borderedProminent).foregroundStyle(Accent.onAccent)
-          }
-          .padding(16).glass(22)
+      // The card sits under the map, not over it, so Google's logo and the centre pin stay true.
+      VStack(spacing: 0) {
+        ZStack(alignment: .bottomTrailing) {
+          RideMapView(pins: [], camera: camera)
+          Image(systemName: "mappin").font(.system(size: 40, weight: .bold)).foregroundStyle(Accent.color).offset(y: -20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity).allowsHitTesting(false)
+          Button { if let l = CLLocationManager().location { camera.center(l.coordinate.latitude, l.coordinate.longitude, span: 1500) } } label: {
+            Image(systemName: "location.fill").font(.title3).frame(width: 48, height: 48)
+          }.glassCircle().padding(16)
         }
-        .padding(16)
+        VStack(spacing: 10) {
+          TextField("Name of the place", text: $name).textFieldStyle(.roundedBorder)
+          Button {
+            let c = camera.centre
+            onPick(Place(name: name.trimmingCharacters(in: .whitespaces), lat: c?.latitude, lng: c?.longitude))
+            dismiss()
+          } label: { Text("Use this place").bold().frame(maxWidth: .infinity).padding(.vertical, 6) }
+            .buttonStyle(.borderedProminent).foregroundStyle(Accent.onAccent)
+            // Without a map (no key) a named place still works: Google Maps finds it by name.
+            .disabled(!GoogleMapsKit.configured && name.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .padding(16).background(Theme.surface)
       }
       .navigationTitle("Pick a place").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

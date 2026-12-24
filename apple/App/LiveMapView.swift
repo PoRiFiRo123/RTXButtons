@@ -12,7 +12,9 @@ struct LiveMapView: View {
   @State private var now = Date.now
   @State private var banner: String?
   @State private var shareSheet = false
-  private let camera = MapCamera()
+  @State private var camera = MapCamera()
+  /// The bottom panel's height: the map keeps its logo and riders above it.
+  @State private var panelHeight: CGFloat = 0
 
   var body: some View {
     let trip = rides.trip(tripId).flatMap { $0.status == .live ? $0 : nil }
@@ -20,7 +22,8 @@ struct LiveMapView: View {
     let behind = trip == nil ? Set<String>() : Set(Geo.fellBehind(riders, now: now).map(\.userId))
     let pins = makePins(trip: trip, riders: riders, behind: behind)
     ZStack {
-      RideMapView(pins: pins, camera: camera, onUserPan: { follow = false }).ignoresSafeArea()
+      RideMapView(pins: pins, camera: camera, insets: UIEdgeInsets(top: 70, left: 8, bottom: panelHeight + 20, right: 8),
+                  onUserPan: { follow = false }).ignoresSafeArea()
       VStack(spacing: 10) {
         // Who's on the map.
         VStack(alignment: .leading, spacing: 2) {
@@ -46,6 +49,7 @@ struct LiveMapView: View {
           }
         }
         panel(trip: trip)
+          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
       }
       .padding(12)
     }

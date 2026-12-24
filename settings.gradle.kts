@@ -14,11 +14,6 @@ pluginManagement {
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
-// MotoPlay: the ride map uses Mapbox, whose Maven needs a secret token with the DOWNLOADS:READ
-// scope (MAPBOX_DOWNLOADS_TOKEN, an environment variable or a Gradle property). Without one the
-// app builds without the map (app/build.gradle.kts, "Ride map").
-val mapboxDownloadsToken: String? = providers.environmentVariable("MAPBOX_DOWNLOADS_TOKEN")
-    .orElse(providers.gradleProperty("MAPBOX_DOWNLOADS_TOKEN")).orNull?.takeIf { it.isNotBlank() }
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -29,17 +24,6 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://jitpack.io")
             content { includeGroup("com.github.topjohnwu.libsu") }
-        }
-        if (mapboxDownloadsToken != null) {
-            maven {
-                url = uri("https://api.mapbox.com/downloads/v2/releases/maven")
-                authentication { create<BasicAuthentication>("basic") }
-                credentials {
-                    username = "mapbox"
-                    password = mapboxDownloadsToken
-                }
-                content { includeGroupByRegex("com\\.mapbox.*") }
-            }
         }
     }
 }

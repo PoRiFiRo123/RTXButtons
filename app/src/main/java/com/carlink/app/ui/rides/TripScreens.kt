@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.carlink.app.R
+import com.carlink.app.rides.GoogleMapsApp
 import com.carlink.app.rides.Place
 import com.carlink.app.rides.RiderStat
 import com.carlink.app.rides.Rides
@@ -114,7 +115,7 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
             val camera = remember { RideMapCamera() }
             val all = pins.map { it.lat to it.lng } + track.map { it.lat to it.lng }
             Box(Modifier.fillMaxWidth().height(if (isCarSize) 360.dp else 240.dp).clip(MaterialTheme.shapes.large)) {
-                OsmMap(Modifier.fillMaxSize(), pins, lines, dark, camera, start = all.firstOrNull())
+                RidersMap(Modifier.fillMaxSize(), pins, lines, dark, camera, start = all.firstOrNull())
             }
             LaunchedEffect(all.size) { kotlinx.coroutines.delay(300); camera.fit(all) }
         }
@@ -129,8 +130,20 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
                     }
                     ListRow(p.name.ifBlank { stringResource(R.string.carlink_rides_pinned_place) },
                         subtitle = if (kind == R.string.carlink_rides_stop_n) stringResource(kind, letter.toInt()) else stringResource(kind),
-                        chevron = false, leading = { PlaceBadge(letter, color) })
+                        chevron = false, leading = { PlaceBadge(letter, color) },
+                        // A tap rides there: Google Maps, turn by turn.
+                        onClick = if (GoogleMapsApp.spot(p) != null) ({ GoogleMapsApp.navigate(context, p); Unit }) else null,
+                        trailing = {
+                            if (GoogleMapsApp.spot(p) != null) Icon(painterResource(R.drawable.carlink_ic_navigation),
+                                stringResource(R.string.carlink_map_navigate), Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+                        })
                 }
+            }
+            val end = trip.dest
+            val via = listOfNotNull(trip.meet) + trip.stops
+            if (trip.status != TripStatus.DONE && end != null && via.isNotEmpty() && GoogleMapsApp.spot(end) != null) {
+                BigButton(stringResource(R.string.carlink_map_navigate_route), { GoogleMapsApp.navigate(context, end, via) },
+                    icon = R.drawable.carlink_ic_route, tonal = true)
             }
         }
 
@@ -327,33 +340,32 @@ internal fun PlacePicker(initial: Place?, onDone: (Place?) -> Unit) {
         if (!centred && fix != null) { camera.center(fix.latitude, fix.longitude, 15.0); centred = true }
     }
     Dialog(onDismissRequest = { onDone(null) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            OsmMap(Modifier.fillMaxSize(), emptyList(), emptyList(), dark, camera, start = start,
-                onTap = { lat, lng -> camera.center(lat, lng) })
-            // The centre pin.
-            Icon(painterResource(R.drawable.carlink_ic_location_on), null,
-                Modifier.align(Alignment.Center).padding(bottom = 36.dp).size(48.dp), tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    FloatingGlass(Modifier.size(CarLinkTokens.dimens.minTouch), onClick = {
-                        me?.let { camera.center(it.latitude, it.longitude, 15.0) }
-                    }) {
-                        Icon(painterResource(R.drawable.carlink_ic_my_location), stringResource(R.string.carlink_rides_my_location),
-                            Modifier.align(Alignment.Center).size(24.dp))
-                    }
+        // The card sits under the map, not over it, so Google's logo and the centre pin stay true.
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                RidersMap(Modifier.fillMaxSize(), emptyList(), dark = dark, camera = camera, start = start,
+                    onTap = { lat, lng -> camera.center(lat, lng) })
+                // The centre pin: its tip is the place.
+                Icon(painterResource(R.drawable.carlink_ic_location_on), null,
+                    Modifier.align(Alignment.Center).padding(bottom = 40.dp).size(48.dp), tint = MaterialTheme.colorScheme.primary)
+                FloatingGlass(Modifier.align(Alignment.BottomEnd).padding(16.dp).size(CarLinkTokens.dimens.minTouch), onClick = {
+                    me?.let { camera.center(it.latitude, it.longitude, 15.0) }
+                }) {
+                    Icon(painterResource(R.drawable.carlink_ic_my_location), stringResource(R.string.carlink_rides_my_location),
+                        Modifier.align(Alignment.Center).size(24.dp))
                 }
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Field(stringResource(R.string.carlink_rides_place_name), name, { name = it },
-                            stringResource(R.string.carlink_rides_place_name_hint), max = 60, capitalization = KeyboardCapitalization.Words)
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            BigButton(stringResource(R.string.carlink_rides_cancel), { onDone(null) }, Modifier.weight(1f), tonal = true)
-                            BigButton(stringResource(R.string.carlink_rides_use_this_place), {
-                                val c = camera.centre()
-                                onDone(Place(name.trim(), c?.first, c?.second))
-                            }, Modifier.weight(1.4f))
-                        }
+            }
+            GlassCard(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Field(stringResource(R.string.carlink_rides_place_name), name, { name = it },
+                        stringResource(R.string.carlink_rides_place_name_hint), max = 60, capitalization = KeyboardCapitalization.Words)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BigButton(stringResource(R.string.carlink_rides_cancel), { onDone(null) }, Modifier.weight(1f), tonal = true)
+                        // Without a map (no key) a named place still works: Google Maps finds it by name.
+                        BigButton(stringResource(R.string.carlink_rides_use_this_place), {
+                            val c = camera.centre()
+                            onDone(Place(name.trim(), c?.first, c?.second))
+                        }, Modifier.weight(1.4f), enabled = com.carlink.app.BuildConfig.GOOGLE_MAPS || name.isNotBlank())
                     }
                 }
             }
