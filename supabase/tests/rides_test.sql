@@ -60,6 +60,41 @@ select pg_temp.check((select count(*) from trip_track((select id from t))) = 3, 
 insert into alerts (group_id, trip_id, user_id, kind) values ((select id from g), (select id from t), auth.uid(), 'fuel');
 select pg_temp.check((select count(*) from alerts) = 1, 'alert sent');
 
+-- Points kept without signal: a batch counts once, however often it is sent.
+create temp table batch as select jsonb_agg(jsonb_build_object('lat', 12.98 + i * 0.001, 'lng', 77.59, 'speed', 12,
+  'at', now() - interval '20 seconds' + i * interval '1 second')) as pts from generate_series(1, 5) i;
+select pg_temp.check(share_points((select id from t), (select pts from batch)) = 5, 'offline points added');
+select pg_temp.check(share_points((select id from t), (select pts from batch)) = 0, 'the same batch counts once');
+select pg_temp.check(share_points((select id from t), jsonb_build_array(jsonb_build_object('lat', 1, 'lng', 1, 'at', now() - interval '2 days'))) = 0,
+  'points from before the trip are ignored');
+insert into hazards (group_id, user_id, kind, lat, lng) values ((select id from g), auth.uid(), 'pothole', 12.99, 77.59);
+insert into trip_expenses (trip_id, paid_by, title, paise, shares) values
+  ((select id from t), auth.uid(), 'Fuel', 90000, array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b']::uuid[]);
+insert into my_items (id, kind, at, data) values ('11111111-0000-0000-0000-000000000001', 'fuel', now(), '{"litres": 9}');
+update trips set lead_id = '00000000-0000-0000-0000-00000000000a', sweep_id = auth.uid() where id = (select id from t);
+select pg_temp.check((select sweep_id from trips where id = (select id from t)) = auth.uid(), 'creator sets lead and sweep');
+-- Two riders in a voice call: Bala's offer reaches Asha once.
+select voice_poll((select id from g), 'bbbbbbbb-0000-0000-0000-000000000000');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select pg_temp.check(jsonb_array_length(voice_poll((select id from g), 'aaaaaaaa-0000-0000-0000-000000000000')->'peers') = 1, 'voice: sees the other rider');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+select voice_signal((select id from g), 'bbbbbbbb-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000000', 'offer', 'sdp');
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select pg_temp.check(voice_poll((select id from g), 'aaaaaaaa-0000-0000-0000-000000000000')->'signals'->0->>'kind' = 'offer', 'voice: offer delivered');
+select pg_temp.check(jsonb_array_length(voice_poll((select id from g), 'aaaaaaaa-0000-0000-0000-000000000000')->'signals') = 0, 'voice: offer delivered once');
+select pg_temp.check((select count(*) from voice_signals) = 0 and (select count(*) from voice_peers) = 0, 'voice tables are closed to riders');
+select pg_temp.check((select count(*) from hazards) = 1, 'the group sees the hazard');
+select pg_temp.check((select count(*) from trip_expenses) = 1, 'the group sees the cost');
+select pg_temp.check((select count(*) from my_items) = 0, 'the bike log is private');
+delete from trip_expenses;
+do $$ begin insert into trip_expenses (trip_id, paid_by, title, paise, shares) values ((select id from t),
+  '00000000-0000-0000-0000-00000000000b', 'Fake', 100, array[auth.uid()]); raise exception 'should fail';
+exception when others then if sqlerrm = 'should fail' then raise; end if; end $$;
+update profiles set upi = 'asha@okaxis' where id = auth.uid();
+do $$ begin update profiles set upi = 'not a upi' where id = auth.uid(); raise exception 'should fail';
+exception when others then if sqlerrm = 'should fail' then raise; end if; end $$;
+select voice_leave((select id from g));
+
 -- Chetan (rider, not the trip's creator) can't end it; Asha ends it; trip sharing stops.
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
 do $$ begin perform end_trip((select id from trips limit 1)); raise exception 'should fail';
@@ -67,6 +102,12 @@ exception when others then if sqlerrm = 'should fail' then raise; end if; end $$
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 select end_trip((select id from t));
 select pg_temp.check((select count(*) from positions) = 0, 'trip sharing stops when the trip ends');
+
+-- Afterwards: late points from the ride still count, and a rider can delete their own track.
+select pg_temp.check((select points from trip_stats((select id from t)) where name = 'Asha') = 2, 'Asha has a track');
+select delete_my_track((select id from t));
+select pg_temp.check((select count(*) from trip_points where user_id = auth.uid()) = 0
+  and (select count(*) from trip_points) > 0, 'only my own track is deleted');
 
 -- Manual share with a timer: visible until it runs out.
 select share_position((select id from g), 12.9, 77.5, p_until => now() + interval '30 minutes');
