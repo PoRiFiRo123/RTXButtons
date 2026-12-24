@@ -36,7 +36,8 @@ class RideRecorder : Service(), LocationListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!ShareService.canShare(this)) { stopSelf(); return START_NOT_STICKY }
-        startForegroundCompat(notification())
+        // Restarted by Android in the background it may not be allowed; the points so far are safe in the file.
+        if (runCatching { startForegroundCompat(notification()) }.isFailure) { _km.value = null; stopSelf(); return START_NOT_STICKY }
         val manager = getSystemService(LOCATION_SERVICE) as? LocationManager
         manager?.removeUpdates(this)
         @SuppressLint("MissingPermission")
