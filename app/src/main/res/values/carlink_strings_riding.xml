@@ -130,7 +130,7 @@
     <string name="carlink_voice_with">Talking with %1$s</string>
     <string name="carlink_voice_mute">Mute</string>
     <string name="carlink_voice_unmute">Unmute</string>
-    <string name="carlink_voice_beta">Beta. Some mobile networks block direct calls between phones.</string>
+    <string name="carlink_voice_beta">Beta. May not connect on some mobile networks.</string>
     <string name="carlink_lock">Touch lock</string>
     <string name="carlink_lock_tile">Lock</string>
     <string name="carlink_lock_hold">Hold to unlock</string>

@@ -203,7 +203,7 @@ struct VoiceRow: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(!inCall ? "Voice" : !talking.isEmpty ? "Talking with \(talking.joined(separator: ", "))"
              : !waiting.isEmpty ? "Connecting to \(waiting.joined(separator: ", "))" : "Waiting for others").font(.headline).lineLimit(1)
-        Text(call.error ?? "Beta. Some mobile networks block direct calls between phones.").font(.caption)
+        Text(call.error ?? "Beta. May not connect on some mobile networks.").font(.caption)
           .foregroundStyle(call.error == nil ? Theme.text2 : Theme.red)
       }
       Spacer()
