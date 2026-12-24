@@ -1,5 +1,6 @@
 package com.carlink.app.gallery
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -68,7 +69,7 @@ internal fun ridesEntries(): List<GalleryEntry> = listOf(
     GalleryEntry("rides", "tab-bar-home", configs = ridesConfigs) {
         Rides.preview(RidesState())
         with(HomeFakes) {
-            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background)) {
                 // As in CarLinkApp: tab roots leave room for the bar.
                 Box(Modifier.fillMaxSize().padding(bottom = com.carlink.app.ui.premium.tabBarSpace())) {
                     HomeContent(ui(phones = listOf(iphone, pixel)), actions)
