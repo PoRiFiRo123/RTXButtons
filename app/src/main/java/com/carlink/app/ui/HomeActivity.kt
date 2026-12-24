@@ -34,7 +34,7 @@ class HomeActivity : ComponentActivity() {
         setContent {
             val display by vm.display.collectAsStateWithLifecycle()
             val profile = remember(display.uiProfileMode) { UiProfileDetector.detect(this, display.uiProfileMode) }
-            CarLinkTheme(profile, display.themeMode, display.interfaceScale, display.liteRendering,
+            CarLinkTheme(profile, display.themeMode, display.interfaceScale * (if (com.carlink.app.rides.RidePrefs.glove(this)) 1.15f else 1f), display.liteRendering,
                 display.accent, display.customAccent?.let { androidx.compose.ui.graphics.Color(it) }) {
                 androidx.compose.foundation.layout.Box {
                     CarLinkApp(vm, onExitToCarHome = ::exitToCarHome)
@@ -86,6 +86,7 @@ class HomeActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.carlink.app.rides.Rides.setForeground(true)
+        com.carlink.app.rides.RideRecorder.onAppFront(this)
         // After Connection.onHomeShown below had its chance to start a session, and after startup.
         window.decorView.postDelayed(autoUpdateCheck, UPDATE_CHECK_DELAY_MILLIS)
         // After the first frames: the ":aa" process start competes with Home's first draw (CarLinkApplication.deferStartupWork).

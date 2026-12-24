@@ -22,6 +22,9 @@ import com.shilapi.xcertplay.orchestration.CarPlayController
  * - Play/Pause three times quickly: CarPlay home
  * - Play/Pause four or more times quickly: stop CarPlay (MotoPlay's [STOP_ACTION] receiver)
  *
+ * While MotoPlay shares a live trip ([RIDE_MARKER] exists), Play/Pause followed at once by Next sends
+ * "Regroup" to the group and by Previous "Fuel stop" ([RIDE_ACTION] receiver) instead.
+ *
  * During a call the keys keep their normal meaning, so answering and hanging up still work.
  * MotoPlay's settings turn it off by creating [OFF_MARKER] in the app's files directory, a check
  * that works across processes (the Android Auto engine runs in ":aa").
@@ -41,6 +44,9 @@ internal object RtxKnobMode {
 
     /** Broadcast to MotoPlay's main process, which ends the session; shared with the Android Auto engine. */
     const val STOP_ACTION = "com.carlink.motoplay.RTX_STOP"
+    /** Ride messages: the marker file MotoPlay keeps while a trip is shared, and the broadcast; shared with Android Auto. */
+    private const val RIDE_MARKER = "rtx_ride_chords"
+    private const val RIDE_ACTION = "com.carlink.motoplay.RTX_RIDE"
     private val finish = Runnable { finishPresses() }
 
     fun enabled(context: Context): Boolean = !java.io.File(context.filesDir, OFF_MARKER).exists()
@@ -52,14 +58,25 @@ internal object RtxKnobMode {
     fun handle(context: Context?, index: Int, controller: CarPlayController?): Boolean {
         if (context == null || controller == null || !enabled(context) || inCall(context)) return false
         when (index) {
-            CarPlayMediaButton.NEXT -> handler.post { rotate(controller, 1) }
-            CarPlayMediaButton.PREVIOUS -> handler.post { rotate(controller, -1) }
+            CarPlayMediaButton.NEXT -> { val app = context.applicationContext; handler.post { if (!rideMessage(app, "regroup")) rotate(controller, 1) } }
+            CarPlayMediaButton.PREVIOUS -> { val app = context.applicationContext; handler.post { if (!rideMessage(app, "fuel")) rotate(controller, -1) } }
             CarPlayMediaButton.PLAY, CarPlayMediaButton.PAUSE, CarPlayMediaButton.PLAY_PAUSE -> {
                 val appContext = context.applicationContext
                 handler.post { pressContext = appContext; countPress(controller) }
             }
             else -> return false
         }
+        return true
+    }
+
+    /** Play/Pause just before this key, during a shared trip: a message to the group, not a knob step. */
+    private fun rideMessage(context: Context, kind: String): Boolean {
+        if (presses != 1 || !java.io.File(context.filesDir, RIDE_MARKER).exists()) return false
+        presses = 0
+        pressController = null
+        handler.removeCallbacks(finish)
+        context.sendBroadcast(android.content.Intent(RIDE_ACTION).setPackage(context.packageName).putExtra("kind", kind))
+        note("ride message $kind")
         return true
     }
 

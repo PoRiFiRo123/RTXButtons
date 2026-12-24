@@ -69,7 +69,9 @@ android {
         // Releases: change versionName only. versionCode = major * 10000 + minor * 100 + patch
         // (1.0.0 → 10000, 1.2.3 → 10203), so minor and patch stay below 100. The in-app updater
         // (update/AppVersion.kt) and scripts/release.sh rely on it; docs/RELEASING.md.
-        versionName = "1.0.17"
+        // MotoPlay's CI numbers every build: build N is 2.(N/100).(N%100), so an update always has the
+        // higher versionCode (update/ReleaseInfo.kt reads the same number from the release's tag).
+        versionName = System.getenv("MOTOPLAY_BUILD")?.toIntOrNull()?.let { "2.${it / 100}.${it % 100}" } ?: "1.0.17"
         versionCode = carLinkVersionCode(versionName!!)
         buildConfigField("String", "DIPLAY_VERSION_NAME", "\"$diPlayVersionName\"")
         buildConfigField("boolean", "GOOGLE_MAPS", googleMapsKey.isNotEmpty().toString())
@@ -248,6 +250,8 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     // MotoPlay: Google Maps (the riders map, trips, the place picker and the Map screen).
     implementation("com.google.android.gms:play-services-maps:20.1.0")
+    // MotoPlay group voice (rides/VoiceCall.kt).
+    implementation("io.github.webrtc-sdk:android:137.7151.04")
 
     testImplementation(libs.junit)
     testImplementation(platform(libs.androidx.compose.bom))

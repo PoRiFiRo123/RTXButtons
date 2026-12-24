@@ -23,11 +23,11 @@ class ReleaseParserTest {
 
     @Test fun parsesAUsableRelease() {
         val release = (ReleaseParser.parse(fixture("release_ok.json")) as ParsedRelease.Usable).release
-        assertEquals("v1.1.0", release.tag)
-        assertEquals(AppVersion(1, 1, 0), release.version)
-        assertEquals("CarLink 1.1.0", release.title)
-        assertEquals("https://github.com/F-e-n-y-x/CarLink/releases/download/v1.1.0/CarLink-1.1.0.apk", release.apkUrl)
-        assertEquals("https://github.com/F-e-n-y-x/CarLink/releases/download/v1.1.0/CarLink-1.1.0.apk.sha256", release.checksumUrl)
+        assertEquals("motoplay-build-210", release.tag)
+        assertEquals(AppVersion(2, 2, 10), release.version)
+        assertEquals("MotoPlay (build 210)", release.title)
+        assertEquals("https://github.com/PoRiFiRo123/RTXButtons/releases/download/motoplay-build-210/MotoPlay.apk", release.apkUrl)
+        assertEquals("https://github.com/PoRiFiRo123/RTXButtons/releases/download/motoplay-build-210/MotoPlay.apk.sha256", release.checksumUrl)
         assertEquals(48_234_567L, release.apkSize)
         assertTrue(release.notes.contains("Faster"))
     }
@@ -48,6 +48,13 @@ class ReleaseParserTest {
             (ReleaseParser.parse(fixture("release_ok.json").replace("\"draft\": false", "\"draft\": true")) as ParsedRelease.Unusable).reason)
         assertEquals(ParsedRelease.Reason.NOT_JSON, (ReleaseParser.parse("<html>rate limited</html>") as ParsedRelease.Unusable).reason)
         assertEquals(ParsedRelease.Reason.MALFORMED_TAG, (ReleaseParser.parse("{}") as ParsedRelease.Unusable).reason)
+    }
+
+    @Test fun buildNumbersBecomeRisingVersions() {
+        assertEquals(20_153, ReleaseRepo.versionOf("motoplay-build-153")!!.versionCode)
+        assertTrue(ReleaseRepo.versionOf("motoplay-build-100")!! > ReleaseRepo.versionOf("motoplay-build-99")!!)
+        assertNull(ReleaseRepo.versionOf("v1.0.17"))
+        assertNull(ReleaseRepo.versionOf("motoplay-build-10000"))
     }
 
     @Test fun parsesChecksumFiles() {
@@ -78,7 +85,7 @@ class ReleaseParserTest {
         fun source(answer: HttpText) = GitHubReleaseSource(FakeHttp(answer), current).latest()
         val ok = fixture("release_ok.json")
         assertTrue(source(HttpText(200, ok)) is CheckOutcome.Newer)
-        assertEquals(CheckOutcome.UpToDate, GitHubReleaseSource(FakeHttp(HttpText(200, ok)), AppVersion(1, 1, 0)).latest())
+        assertEquals(CheckOutcome.UpToDate, GitHubReleaseSource(FakeHttp(HttpText(200, ok)), AppVersion(2, 2, 10)).latest())
         assertEquals(CheckOutcome.UpToDate, source(HttpText(200, fixture("release_no_apk.json"))))
         assertEquals(CheckOutcome.UpToDate, source(HttpText(404, "{\"message\":\"Not Found\"}")))
         assertEquals(CheckOutcome.RateLimited, source(HttpText(403, "{}", rateLimited = true)))
@@ -87,38 +94,38 @@ class ReleaseParserTest {
         assertTrue(GitHubReleaseSource(FakeHttp(null), current).latest() is CheckOutcome.Failed)
     }
 
-    /** [fixture] as version [v] (tag, assets), a pre-release or draft when asked. */
+    /** [fixture] as version [v] (build number), a pre-release or draft when asked. */
     private fun release(v: String, prerelease: Boolean = false, draft: Boolean = false): String =
-        fixture("release_ok.json").replace("1.1.0", v)
+        fixture("release_ok.json").replace("build-210", "build-$v")
             .replace("\"prerelease\": false", "\"prerelease\": $prerelease").replace("\"draft\": false", "\"draft\": $draft")
 
     private fun versionOf(parsed: ParsedRelease) = (parsed as ParsedRelease.Usable).release.version
 
     @Test fun testVersionsTakeTheHighestUsableReleaseOrPreRelease() {
         // GitHub lists newest first by date, not by version: the highest version wins.
-        val list = "[" + listOf(release("1.0.16"), release("1.0.17", prerelease = true), release("1.0.18", draft = true),
-            fixture("release_no_apk.json").replace("1.1.0", "1.0.19")).joinToString(",") + "]"
-        assertEquals(AppVersion(1, 0, 17), versionOf(ReleaseParser.newest(list)))
+        val list = "[" + listOf(release("116"), release("117", prerelease = true), release("118", draft = true),
+            fixture("release_no_apk.json").replace("build-210", "build-119")).joinToString(",") + "]"
+        assertEquals(AppVersion(2, 1, 17), versionOf(ReleaseParser.newest(list)))
         // A stable release newer than every pre-release is still offered.
-        assertEquals(AppVersion(1, 1, 0), versionOf(ReleaseParser.newest("[${release("1.0.17", prerelease = true)},${release("1.1.0")}]")))
+        assertEquals(AppVersion(2, 2, 10), versionOf(ReleaseParser.newest("[${release("117", prerelease = true)},${release("210")}]")))
         assertTrue(ReleaseParser.newest("[]") is ParsedRelease.Unusable)
         assertTrue(ReleaseParser.newest("{}") is ParsedRelease.Unusable)
-        assertEquals(ParsedRelease.Reason.DRAFT, (ReleaseParser.newest("[${release("1.2.0", draft = true)}]") as ParsedRelease.Unusable).reason)
+        assertEquals(ParsedRelease.Reason.DRAFT, (ReleaseParser.newest("[${release("220", draft = true)}]") as ParsedRelease.Unusable).reason)
         // Without test versions a pre-release is never usable.
         assertEquals(ParsedRelease.Reason.PRERELEASE,
-            (ReleaseParser.parse(release("1.0.17", prerelease = true)) as ParsedRelease.Unusable).reason)
+            (ReleaseParser.parse(release("117", prerelease = true)) as ParsedRelease.Unusable).reason)
     }
 
     @Test fun gitHubSourceAsksForTheListOnlyWithTestVersions() {
-        val list = "[${release("1.0.17", prerelease = true)},${release("1.0.16")}]"
+        val list = "[${release("117", prerelease = true)},${release("116")}]"
         var beta = true
-        val source = GitHubReleaseSource(FakeHttp(HttpText(200, list), ReleaseRepo.LIST_URL), AppVersion(1, 0, 16)) { beta }
-        assertEquals(AppVersion(1, 0, 17), (source.latest() as CheckOutcome.Newer).release.version)
+        val source = GitHubReleaseSource(FakeHttp(HttpText(200, list), ReleaseRepo.LIST_URL), AppVersion(2, 1, 16)) { beta }
+        assertEquals(AppVersion(2, 1, 17), (source.latest() as CheckOutcome.Newer).release.version)
         assertEquals(CheckOutcome.UpToDate,
-            GitHubReleaseSource(FakeHttp(HttpText(200, list), ReleaseRepo.LIST_URL), AppVersion(1, 0, 17)) { true }.latest())
+            GitHubReleaseSource(FakeHttp(HttpText(200, list), ReleaseRepo.LIST_URL), AppVersion(2, 1, 17)) { true }.latest())
         beta = false
         assertEquals(CheckOutcome.UpToDate,
-            GitHubReleaseSource(FakeHttp(HttpText(200, release("1.0.16"))), AppVersion(1, 0, 16)) { beta }.latest())
+            GitHubReleaseSource(FakeHttp(HttpText(200, release("116"))), AppVersion(2, 1, 16)) { beta }.latest())
     }
 
     private class FakeHttp(private val answer: HttpText?, private val expectedUrl: String = ReleaseRepo.LATEST_URL) : UpdateHttp {

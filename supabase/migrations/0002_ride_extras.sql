@@ -177,3 +177,19 @@ revoke execute on function public.share_points, public.delete_my_track, public.v
   public.voice_leave from public, anon;
 grant execute on function public.share_points, public.delete_my_track, public.voice_poll, public.voice_signal,
   public.voice_leave to authenticated;
+
+-- Tracks are kept for a year; starting any trip clears older ones. Otherwise start_trip is as in 0001.
+create or replace function public.start_trip(p_trip uuid) returns public.trips
+language plpgsql security definer set search_path = public as $$
+declare t trips;
+begin
+  select * into t from trips where id = p_trip;
+  if not found then raise exception 'trip not found'; end if;
+  if not (is_admin(t.group_id) or t.created_by = auth.uid()) then raise exception 'only admins can start the trip'; end if;
+  update trips set status = 'live', started_at = coalesce(started_at, now()), ended_at = null
+  where id = p_trip returning * into t;
+  insert into trip_rsvps (trip_id, user_id, answer) values (p_trip, auth.uid(), 'going')
+  on conflict (trip_id, user_id) do update set answer = 'going', updated_at = now();
+  delete from trip_points where at < now() - interval '1 year';
+  return t;
+end $$;

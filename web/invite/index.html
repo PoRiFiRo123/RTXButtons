@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join a ride on MotoPlay</title>
+<meta name="description" content="Open this invite in MotoPlay to join the riding group.">
+<meta property="og:title" content="Join a ride on MotoPlay">
+<meta property="og:description" content="Open this invite in MotoPlay to join the riding group.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff9f0a'/><path d='M9 23V10l7 8 7-8v13' fill='none' stroke='black' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--soft:#636366;--fill:#e5e5ea;--accent:#ff9500}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--soft:#aeaeb2;--fill:#2c2c2e;--accent:#ff9f0a}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,Roboto,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:28px 22px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+p{margin:0 0 20px;color:var(--soft)}
+.code{font:700 32px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;background:var(--fill);border-radius:14px;padding:20px 8px;margin:0 0 20px;user-select:all}
+a,button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;font-family:inherit;font-size:17px;font-weight:600;line-height:52px;text-align:center;text-decoration:none;cursor:pointer}
+.go{background:var(--accent);color:#000;margin-bottom:10px}
+button{background:var(--fill);color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:15px;margin:20px 0 0}
+.note a{display:inline;font-size:inherit;font-weight:inherit;line-height:inherit;color:inherit;text-decoration:underline;min-height:0;width:auto}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <section id="invite" hidden>
+    <h1>You're invited to ride</h1>
+    <p>Open the invite in MotoPlay, or type this code under Rides, Join group.</p>
+    <div class="code" id="code"></div>
+    <a class="go" id="open" href="#">Open in MotoPlay</a>
+    <button id="copy" type="button">Copy the code</button>
+    <p class="note">No MotoPlay yet? <a href="https://github.com/PoRiFiRo123/RTXButtons/releases/latest">Get it for Android</a>, then open this link again.</p>
+  </section>
+  <section id="none">
+    <h1>This invite is incomplete</h1>
+    <p style="margin:0">Ask for the link again, or for the group's 8-character code.</p>
+  </section>
+</main>
+<script>
+// The code sits after the #, so it never reaches the web server.
+function show() {
+  const code = decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const ok = code.length === 8;
+  document.getElementById('invite').hidden = !ok;
+  document.getElementById('none').hidden = ok;
+  if (!ok) return;
+  document.getElementById('code').textContent = code.slice(0, 4) + ' ' + code.slice(4);
+  document.getElementById('open').href = 'motoplay://join/' + code;
+  document.getElementById('copy').onclick = async e => {
+    try { await navigator.clipboard.writeText(code); e.target.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(document.getElementById('code')); }
+  };
+}
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

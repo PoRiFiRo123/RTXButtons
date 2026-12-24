@@ -44,6 +44,10 @@ class ShareService : Service(), LocationListener {
     private var lastSent = 0L
     private var sendJob: Job? = null
     private val behindNotified = mutableMapOf<String, Long>()
+    private val hazardsTold = mutableSetOf<Long>()
+    private var lastRecorded = 0L
+    private var rainChecked = 0L
+    private var rainTold = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -83,6 +87,13 @@ class ShareService : Service(), LocationListener {
         if (previous != null && location.provider != LocationManager.GPS_PROVIDER && previous.provider == LocationManager.GPS_PROVIDER &&
             location.time - previous.time < 30_000) return
         last = location
+        val trip = share?.tripId
+        // Every GPS point of a trip goes to the phone's own file first (Rides.flushTrack sends them).
+        if (trip != null && location.provider == LocationManager.GPS_PROVIDER && location.time - lastRecorded >= 4_000 &&
+            (!location.hasAccuracy() || location.accuracy <= 50)) {
+            lastRecorded = location.time
+            runCatching { Rides.recordPoint(trip, location.latitude, location.longitude, if (location.hasSpeed()) location.speed else null, location.time) }
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -100,11 +111,11 @@ class ShareService : Service(), LocationListener {
             if (fix != null && fix.time > lastSent) {
                 val ok = Rides.sendPosition(current, fix.latitude, fix.longitude,
                     if (fix.hasSpeed()) fix.speed else null, if (fix.hasBearing()) fix.bearing else null,
-                    if (fix.hasAccuracy()) fix.accuracy else null, track = current.tripId != null)
+                    if (fix.hasAccuracy()) fix.accuracy else null, track = false)
                 if (!ok) { Rides.stopSharing(); break }
                 lastSent = fix.time
             }
-            if (tick % 3 == 0) watchGroup(current)
+            if (tick % 3 == 0) { watchGroup(current); scope.launch { Rides.flushTrack() } }
             if (tick % 12 == 11 && current.tripId != null && !Rides.tripStillLive(current.tripId)) {
                 Rides.refresh()
                 Rides.stopSharing()
@@ -128,7 +139,52 @@ class ShareService : Service(), LocationListener {
             val mine = rider.userId == Rides.myId
             notifyAlert(getString(if (mine) R.string.carlink_rides_you_behind else R.string.carlink_rides_behind_title, rider.name),
                 getString(R.string.carlink_rides_behind_body), rider.userId.hashCode())
+            Speaker.say(this, getString(if (mine) R.string.carlink_rides_you_behind else R.string.carlink_rides_behind_title, rider.name))
         }
+        val here = last ?: return
+        updateStrip(current, here, now)
+        tellHazards(current, here)
+        if (now - rainChecked > 15 * 60_000L) { rainChecked = now; scope.launch { tellRain(here) } }
+    }
+
+    /** The nearest rider, on the strip over CarPlay / Android Auto. */
+    private fun updateStrip(current: Sharing, here: Location, now: Long) {
+        val nearest = Rides.positions.value[current.groupId].orEmpty()
+            .filter { it.userId != Rides.myId && !it.stale(now) }
+            .map { it to Geo.km(here.latitude, here.longitude, it.lat, it.lng) }.minByOrNull { it.second }
+        if (nearest == null) return com.carlink.app.switcher.RiderStrip.show(null)
+        val (rider, km) = nearest
+        val heading = if (here.hasBearing() && here.speed > 2) here.bearing else null
+        val place = when {
+            heading == null -> ""
+            Geo.ahead(heading, Geo.bearing(here.latitude, here.longitude, rider.lat, rider.lng)) -> " " + getString(R.string.carlink_strip_ahead)
+            else -> " " + getString(R.string.carlink_strip_behind)
+        }
+        com.carlink.app.switcher.RiderStrip.show(getString(R.string.carlink_strip_nearest, rider.name, shortDistance(km)) + place)
+    }
+
+    /** A hazard within 800 m ahead, once each. */
+    private fun tellHazards(current: Sharing, here: Location) {
+        val heading = if (here.hasBearing() && here.speed > 2) here.bearing else null
+        Rides.hazards.value[current.groupId].orEmpty().filter { it.id !in hazardsTold && it.userId != Rides.myId }.forEach { h ->
+            val km = Geo.km(here.latitude, here.longitude, h.lat, h.lng)
+            if (km > 0.8 || !Geo.ahead(heading, Geo.bearing(here.latitude, here.longitude, h.lat, h.lng))) return@forEach
+            hazardsTold += h.id
+            val text = getString(R.string.carlink_hazard_ahead, hazardName(this, h.kind), spokenDistance(km))
+            Speaker.say(this, text)
+            com.carlink.app.switcher.RiderStrip.flash(text)
+        }
+    }
+
+    /** Rain where I am within the hour, at most every two hours. */
+    private suspend fun tellRain(here: Location) {
+        val now = System.currentTimeMillis()
+        if (now - rainTold < 2 * 3_600_000L) return
+        val spots = listOf(0L, 1L).map { RideWeather.Spot(null, here.latitude, here.longitude, now + it * 3_600_000L) }
+        if (RideWeather.forecast(spots)?.any { it.wet } != true) return
+        rainTold = now
+        Speaker.say(this, getString(R.string.carlink_rain_soon))
+        com.carlink.app.switcher.RiderStrip.flash(getString(R.string.carlink_rain_soon))
     }
 
     private fun notifyAlert(title: String, text: String, id: Int) {
@@ -179,8 +235,8 @@ class ShareService : Service(), LocationListener {
 
     companion object {
         private const val ACTION_STOP = "com.carlink.motoplay.STOP_SHARING"
-        private const val CHANNEL_SHARING = "motoplay_rides_sharing"
-        private const val CHANNEL_ALERTS = "motoplay_rides_alerts"
+        internal const val CHANNEL_SHARING = "motoplay_rides_sharing"
+        internal const val CHANNEL_ALERTS = "motoplay_rides_alerts"
         private const val NOTIFICATION_ID = 7301
         private const val ALERT_ID_BASE = 7400
         private const val PREFS = "motoplay_share"
@@ -221,6 +277,16 @@ class ShareService : Service(), LocationListener {
 
         private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(context, 2,
             HomeActivity.ridesIntent(context), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        fun hazardName(context: Context, kind: HazardKind): String = context.getString(when (kind) {
+            HazardKind.POTHOLE -> R.string.carlink_hazard_pothole
+            HazardKind.GRAVEL -> R.string.carlink_hazard_gravel
+            HazardKind.WATER -> R.string.carlink_hazard_water
+            HazardKind.ACCIDENT -> R.string.carlink_hazard_accident
+            HazardKind.ROADWORK -> R.string.carlink_hazard_roadwork
+            HazardKind.ANIMALS -> R.string.carlink_hazard_animals
+            HazardKind.CHECKPOINT -> R.string.carlink_hazard_checkpoint
+        })
 
         fun alertTitle(context: Context, alert: RideAlert): String = when (alert.kind) {
             AlertKind.REGROUP -> context.getString(R.string.carlink_rides_alert_regroup_title, alert.name)

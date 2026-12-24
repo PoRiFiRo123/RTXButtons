@@ -37,19 +37,23 @@ data class Place(val name: String, val lat: Double?, val lng: Double?) {
     }
 }
 
-data class Profile(val id: String, val name: String, val bike: String?)
+data class Profile(val id: String, val name: String, val bike: String?, val upi: String? = null)
 
 data class Group(val id: String, val name: String, val description: String?, val icon: String, val inviteCode: String,
                  val role: Role, val members: Int)
 
-data class Member(val userId: String, val name: String, val bike: String?, val role: Role)
+data class Member(val userId: String, val name: String, val bike: String?, val role: Role, val upi: String? = null)
 
 data class Trip(
     val id: String, val groupId: String, val title: String, val notes: String?, val startsAt: Long,
     val meet: Place?, val dest: Place?, val stops: List<Place>, val status: TripStatus,
     val startedAt: Long?, val endedAt: Long?, val createdBy: String?,
     val rsvps: Map<String, Rsvp> = emptyMap(),
+    /** The rider in front and the one at the back, chosen by the organisers. */
+    val leadId: String? = null, val sweepId: String? = null,
 ) {
+    /** The route's places with a point, in riding order. */
+    val route: List<Place> get() = (listOfNotNull(meet) + stops + listOfNotNull(dest)).filter { it.hasPoint }
     val going get() = rsvps.values.count { it == Rsvp.GOING }
 }
 
@@ -66,6 +70,17 @@ data class RideAlert(val id: Long, val groupId: String, val tripId: String?, val
                      val kind: AlertKind, val text: String?, val createdAt: Long)
 
 data class RiderStat(val userId: String, val name: String, val distanceKm: Double, val movingMin: Double, val topKmh: Double, val points: Int)
+
+enum class HazardKind(val wire: String) {
+    POTHOLE("pothole"), GRAVEL("gravel"), WATER("water"), ACCIDENT("accident"), ROADWORK("roadwork"), ANIMALS("animals"), CHECKPOINT("checkpoint");
+    companion object { fun of(s: String?) = entries.firstOrNull { it.wire == s } }
+}
+
+/** Something on the road a rider reported; the group sees it for 12 hours. */
+data class Hazard(val id: Long, val groupId: String, val userId: String, val kind: HazardKind, val lat: Double, val lng: Double, val createdAt: Long)
+
+/** A shared cost of a trip, split equally between [shares]. */
+data class Expense(val id: String, val tripId: String, val paidBy: String, val title: String, val paise: Long, val shares: List<String>)
 
 data class TrackPoint(val userId: String, val lat: Double, val lng: Double)
 
@@ -88,7 +103,8 @@ internal object Rows {
             stops = json.optJSONArray("stops")?.objects()?.map(Place::from) ?: emptyList(),
             status = TripStatus.of(json.optString("status")),
             startedAt = Time.parse(json.optStringOrNull("started_at")), endedAt = Time.parse(json.optStringOrNull("ended_at")),
-            createdBy = json.optStringOrNull("created_by"), rsvps = rsvps)
+            createdBy = json.optStringOrNull("created_by"), rsvps = rsvps,
+            leadId = json.optStringOrNull("lead_id"), sweepId = json.optStringOrNull("sweep_id"))
     }
 
     private fun place(json: JSONObject, prefix: String): Place? {
@@ -105,6 +121,14 @@ internal object Rows {
         json.optDoubleOrNull("speed")?.toFloat(), json.optDoubleOrNull("heading")?.toFloat(),
         json.optStringOrNull("trip_id"), Time.parse(json.optStringOrNull("share_until")),
         Time.parse(json.optString("updated_at")) ?: 0L)
+
+    fun hazard(json: JSONObject): Hazard? = HazardKind.of(json.optString("kind"))?.let {
+        Hazard(json.getLong("id"), json.getString("group_id"), json.getString("user_id"), it,
+            json.getDouble("lat"), json.getDouble("lng"), Time.parse(json.optString("created_at")) ?: 0L)
+    }
+
+    fun expense(json: JSONObject) = Expense(json.getString("id"), json.getString("trip_id"), json.getString("paid_by"),
+        json.optString("title"), json.getLong("paise"), json.optJSONArray("shares")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList())
 
     fun alert(json: JSONObject) = RideAlert(
         json.getLong("id"), json.getString("group_id"), json.optStringOrNull("trip_id"), json.getString("user_id"),

@@ -251,7 +251,8 @@ internal fun GroupEditorSheet(group: Group?, onDone: () -> Unit) {
 @Composable
 internal fun InviteSheet(group: Group, onDone: () -> Unit) {
     val context = LocalContext.current
-    val link = "motoplay://join/${group.inviteCode}"
+    // An https page, so chat apps make it tappable; it opens motoplay://join/CODE (web/invite).
+    val link = "https://motoplay-ride.vercel.app/#${group.inviteCode}"
     GlassSheet(onDismiss = onDone) {
         SheetHeader(stringResource(R.string.carlink_rides_invite_title, group.name), stringResource(R.string.carlink_rides_invite_body))
         Spacer(Modifier.height(16.dp))
@@ -268,7 +269,7 @@ internal fun InviteSheet(group: Group, onDone: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BigButton(stringResource(R.string.carlink_rides_share), {
-                val text = context.getString(R.string.carlink_rides_invite_message, group.name, group.inviteCode, link)
+                val text = context.getString(R.string.carlink_invite_message, group.name, group.inviteCode, link)
                 context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }, Modifier.weight(1f), icon = R.drawable.carlink_ic_share)
@@ -418,6 +419,8 @@ internal fun ManualShareSheet(state: RidesState, fixedGroup: String?, onDone: ()
 internal fun ProfilePage(state: RidesState, nav: RidesNav) {
     var name by remember(state.me?.name) { mutableStateOf(state.me?.name ?: "") }
     var bike by remember(state.me?.bike) { mutableStateOf(state.me?.bike ?: "") }
+    var upi by remember(state.me?.upi) { mutableStateOf(state.me?.upi ?: "") }
+    val upiOk = upi.isBlank() || Regex("[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]{2,}").matches(upi.trim())
     var confirm by remember { mutableStateOf<String?>(null) }
     var saved by remember { mutableStateOf(false) }
     RidesPage(stringResource(R.string.carlink_rides_profile), onBack = nav.back) {
@@ -430,9 +433,13 @@ internal fun ProfilePage(state: RidesState, nav: RidesNav) {
                     capitalization = KeyboardCapitalization.Words)
                 Field(stringResource(R.string.carlink_rides_your_bike), bike, { bike = it; saved = false },
                     stringResource(R.string.carlink_rides_your_bike_hint), max = 40, capitalization = KeyboardCapitalization.Words)
+                Field(stringResource(R.string.carlink_your_upi), upi, { upi = it; saved = false }, stringResource(R.string.carlink_your_upi_hint),
+                    max = 80, capitalization = KeyboardCapitalization.None)
+                Text(stringResource(if (upiOk) R.string.carlink_your_upi_body else R.string.carlink_upi_bad), style = MaterialTheme.typography.bodySmall,
+                    color = if (upiOk) MaterialTheme.colorScheme.onSurfaceVariant else CarLinkTokens.colors.red)
                 BigButton(stringResource(if (saved) R.string.carlink_rides_saved else R.string.carlink_rides_save), {
-                    Rides.updateProfile(name.trim(), bike.trim().ifEmpty { null }) { saved = it }
-                }, enabled = name.isNotBlank() && !saved)
+                    Rides.updateProfile(name.trim(), bike.trim().ifEmpty { null }, upi.trim().ifEmpty { null }) { saved = it }
+                }, enabled = name.isNotBlank() && upiOk && !saved)
             }
         }
         Text(stringResource(R.string.carlink_rides_profile_hint), Modifier.padding(horizontal = 4.dp),

@@ -54,7 +54,7 @@ import java.util.Calendar
 
 /** A trip: when and where, who's going, RSVP, start/end for the organisers, and after it, the stats. */
 @Composable
-internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
+internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav, costsPreview: List<com.carlink.app.rides.Expense>? = null) {
     val context = LocalContext.current
     val trip = state.trip(tripId)
     if (trip == null) { LaunchedEffect(Unit) { nav.back() }; return }
@@ -64,6 +64,7 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
     val dark = isDarkCanvas()
     var confirm by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var trackVersion by remember { mutableStateOf(0) }
     val startSharing = rememberSharePermissions { _ ->
         busy = true
         Rides.startTrip(trip) { busy = false; if (it) nav.open(RidesPageKey.Live(trip.groupId, trip.id)) }
@@ -101,7 +102,7 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
         }
         var track by remember { mutableStateOf<List<TrackPoint>>(emptyList()) }
         var stats by remember { mutableStateOf<List<RiderStat>?>(null) }
-        LaunchedEffect(trip.id, trip.status) {
+        LaunchedEffect(trip.id, trip.status, trackVersion) {
             if (trip.status != TripStatus.PLANNED) {
                 track = Rides.tripTrack(trip.id)
                 stats = Rides.tripStats(trip.id)
@@ -147,6 +148,9 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
             }
         }
 
+        RainSection(trip)
+        FuelSection(trip)
+
         // Live: open the map; organisers start and end.
         when (trip.status) {
             TripStatus.LIVE -> {
@@ -186,6 +190,15 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
                 }
             }
         }
+        val myStat = stat?.firstOrNull { it.userId == me }
+        if (trip.status == TripStatus.DONE && myStat != null && myStat.distanceKm > 0) {
+            BigButton(stringResource(R.string.carlink_ride_share), {
+                RideCard.share(context, trip.title, trip.startedAt ?: trip.startsAt, myStat.distanceKm, myStat.movingMin, stat.size,
+                    track.filter { it.userId == me }.map { it.lat to it.lng })
+            }, icon = R.drawable.carlink_ic_image, tonal = true)
+        }
+        RolesSection(trip, members, canManage)
+        CostsSection(state, trip, members, costsPreview)
         SectionTitle(stringResource(R.string.carlink_rides_riders_title))
         RowsCard {
             val order = listOf(Rsvp.GOING, Rsvp.MAYBE, null, Rsvp.NO)
@@ -203,6 +216,12 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
                 })
             }
         }
+        if (trip.status == TripStatus.DONE && myStat != null) {
+            RowsCard {
+                ListRow(stringResource(R.string.carlink_track_delete), chevron = false, onClick = { confirm = "track" },
+                    leading = { GlyphTile(R.drawable.carlink_ic_route, MaterialTheme.colorScheme.secondary) })
+            }
+        }
         if (canManage && trip.status != TripStatus.LIVE) {
             RowsCard {
                 ListRow(stringResource(R.string.carlink_rides_delete_trip), titleColor = CarLinkTokens.colors.red, chevron = false,
@@ -213,6 +232,8 @@ internal fun TripPage(state: RidesState, tripId: String, nav: RidesNav) {
     when (confirm) {
         "end" -> ConfirmDialog(stringResource(R.string.carlink_rides_end_trip_q), stringResource(R.string.carlink_rides_end_trip_body),
             stringResource(R.string.carlink_rides_end_trip), onConfirm = { Rides.endTrip(trip) {} }, onDismiss = { confirm = null })
+        "track" -> ConfirmDialog(stringResource(R.string.carlink_track_delete_q), stringResource(R.string.carlink_track_delete_body),
+            stringResource(R.string.carlink_rides_delete), onConfirm = { Rides.deleteMyTrack(trip.id) { trackVersion++ } }, onDismiss = { confirm = null })
         "delete" -> ConfirmDialog(stringResource(R.string.carlink_rides_delete_trip_q, trip.title), stringResource(R.string.carlink_rides_delete_trip_body),
             stringResource(R.string.carlink_rides_delete), onConfirm = { Rides.deleteTrip(trip.id) { if (it) nav.back() } }, onDismiss = { confirm = null })
     }

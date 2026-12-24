@@ -72,6 +72,13 @@ object Rides {
     private val _sharing = MutableStateFlow<Sharing?>(null)
     val sharing: StateFlow<Sharing?> = _sharing.asStateFlow()
 
+    private val _hazards = MutableStateFlow<Map<String, List<Hazard>>>(emptyMap())
+    /** Reported hazards per watched group. */
+    val hazards: StateFlow<Map<String, List<Hazard>>> = _hazards.asStateFlow()
+    private val hazardsAt = mutableMapOf<String, Long>()
+    private lateinit var track: OfflineTrack
+    private var flushing = false
+
     private val watched = mutableMapOf<String, Int>()
     private var watchJob: Job? = null
     private var refreshJob: Job? = null
@@ -83,10 +90,15 @@ object Rides {
         app = context.applicationContext
         store = AuthStore(app)
         api = RidesApi(store)
+        track = OfflineTrack(java.io.File(app.filesDir, "motoplay_track_queue.jsonl"))
+        Garage.init(app)
         _sharing.value = ShareService.restore(app)
+        RidePrefs.updateChords(app)
         _state.value = RidesState(signedIn = api.session != null)
         if (api.session != null) refresh()
     }
+
+    internal fun apiOrNull(): RidesApi? = if (::api.isInitialized && RidesConfig.configured) api else null
 
     val myId: String? get() = if (::api.isInitialized) api.session?.userId else null
 
@@ -109,7 +121,9 @@ object Rides {
 
     fun signOut() = launchAction {
         ShareService.stop(app)
+        flushTrack()
         api.signOut()
+        Garage.onSignedOut()
         _positions.value = emptyMap()
         _state.value = RidesState()
     }
@@ -118,6 +132,7 @@ object Rides {
         ShareService.stop(app)
         api.rpc("delete_me")
         api.setSession(null)
+        Garage.onSignedOut()
         _state.value = RidesState()
     }
 
@@ -148,15 +163,15 @@ object Rides {
         val me = api.session?.userId ?: return
         if (!quiet) _state.value = _state.value.copy(loading = true)
         try {
-            val profile = api.select("profiles?select=id,name,bike&id=eq.$me").objects().firstOrNull()
-                ?.let { Profile(it.getString("id"), it.optString("name"), it.optStringOrNull("bike")) }
+            val profile = api.select("profiles?select=id,name,bike,upi&id=eq.$me").objects().firstOrNull()
+                ?.let { Profile(it.getString("id"), it.optString("name"), it.optStringOrNull("bike"), it.optStringOrNull("upi")) }
             val mine = api.select("group_members?select=role,group:groups(*)&user_id=eq.$me").objects()
             val ids = mine.mapNotNull { it.optJSONObject("group")?.getString("id") }
             val members = if (ids.isEmpty()) emptyMap() else api.select(
-                "group_members?select=group_id,user_id,role,profile:profiles(name,bike)&group_id=in.(${ids.joinToString(",")})&order=joined_at.asc")
+                "group_members?select=group_id,user_id,role,profile:profiles(name,bike,upi)&group_id=in.(${ids.joinToString(",")})&order=joined_at.asc")
                 .objects().groupBy({ it.getString("group_id") }) { m ->
                     val p = m.optJSONObject("profile")
-                    Member(m.getString("user_id"), p?.optString("name") ?: "Rider", p?.optStringOrNull("bike"), Role.of(m.optString("role")))
+                    Member(m.getString("user_id"), p?.optString("name") ?: "Rider", p?.optStringOrNull("bike"), Role.of(m.optString("role")), p?.optStringOrNull("upi"))
                 }
             val trips = if (ids.isEmpty()) emptyMap() else api.select(
                 "trips?select=*,trip_rsvps(user_id,answer)&group_id=in.(${ids.joinToString(",")})&order=starts_at.desc&limit=300")
@@ -169,6 +184,9 @@ object Rides {
             _state.value = _state.value.copy(signedIn = true, me = profile, groups = groups, members = members, trips = trips,
                 loading = false, error = null, loadedOnce = true)
             followLiveTrip()
+            Reminders.remember(app, _state.value)
+            flushTrack()
+            Garage.sync()
         } catch (e: RidesError) {
             Log.w(TAG, "refresh failed: ${e.message}")
             _state.value = if (e.status == 401 && api.session == null) RidesState()
@@ -229,6 +247,12 @@ object Rides {
             rows.maxOfOrNull { it.id }?.let { lastAlertId[groupId] = maxOf(it, since ?: 0L) }
             val fresh = if (since == null) emptyList() else rows.filter { it.userId != myId }
             if (announce) fresh.forEach { _alerts.tryEmit(it) }
+            if (_sharing.value?.groupId == groupId) fresh.forEach { alert ->
+                val title = ShareService.alertTitle(app, alert)
+                com.carlink.app.switcher.RiderStrip.flash(title)
+                Speaker.say(app, title)
+            }
+            if (System.currentTimeMillis() - (hazardsAt[groupId] ?: 0L) > 20_000) loadHazards(groupId)
             fresh
         } catch (e: Exception) {
             Log.w(TAG, "poll failed: ${e.message}")
@@ -242,6 +266,24 @@ object Rides {
         api.call("POST", "/rest/v1/alerts", body.toString(), prefer = "return=minimal")
     }
 
+    private suspend fun loadHazards(groupId: String) {
+        val rows = api.select("hazards?select=*&group_id=eq.$groupId&order=id.desc&limit=100").objects().mapNotNull(Rows::hazard)
+        hazardsAt[groupId] = System.currentTimeMillis()
+        _hazards.value = _hazards.value + (groupId to rows)
+    }
+
+    fun reportHazard(groupId: String, kind: HazardKind, lat: Double, lng: Double, done: (Boolean) -> Unit) = launchAction(done) {
+        api.call("POST", "/rest/v1/hazards", JSONObject().put("group_id", groupId).put("user_id", myId).put("kind", kind.wire)
+            .put("lat", lat).put("lng", lng).toString(), "return=minimal")
+        loadHazards(groupId)
+    }
+
+    /** Takes a hazard off the map: the one who reported it, or an admin. */
+    fun clearHazard(hazard: Hazard, done: (Boolean) -> Unit = {}) = launchAction(done) {
+        api.call("DELETE", "/rest/v1/hazards?id=eq.${hazard.id}", prefer = "return=minimal")
+        loadHazards(hazard.groupId)
+    }
+
     // endregion
 
     // region Sharing
@@ -249,6 +291,9 @@ object Rides {
     fun startSharing(groupId: String, tripId: String?, until: Long?) {
         val sharing = Sharing(groupId, tripId, until)
         _sharing.value = sharing
+        // A group trip records its own track; a solo recording ends here.
+        if (tripId != null) RideRecorder.stop(app)
+        RidePrefs.updateChords(app)
         ShareService.start(app, sharing)
     }
 
@@ -257,11 +302,41 @@ object Rides {
         _sharing.value = null
         ShareService.stop(app)
         if (current != null) scope.launch {
+            flushTrack()
             runCatching { api.rpc("stop_sharing", JSONObject().put("p_group", current.groupId)) }
         }
     }
 
-    internal fun sharingEnded() { _sharing.value = null }
+    internal fun sharingEnded() {
+        _sharing.value = null
+        RidePrefs.updateChords(app)
+        com.carlink.app.switcher.RiderStrip.clear()
+    }
+
+    /** A point of the running trip: kept on the phone until the server has it. */
+    internal fun recordPoint(tripId: String, lat: Double, lng: Double, speed: Float?, at: Long) =
+        track.add(OfflineTrack.Point(tripId, lat, lng, speed, at))
+
+    /** Sends the waiting points, oldest first. Offline they stay; a trip the server refuses is dropped. */
+    suspend fun flushTrack() {
+        if (flushing || api.session == null) return
+        flushing = true
+        try {
+            while (true) {
+                val batch = track.batch()
+                if (batch.isEmpty()) break
+                try {
+                    api.rpc("share_points", JSONObject().put("p_trip", batch.first().tripId).put("p_points", OfflineTrack.body(batch)))
+                } catch (e: RidesError) {
+                    if (e.status == 401 || e.status == 0 || e.status == 429 || e.status >= 500) break
+                    Log.w(TAG, "track refused: ${e.message}")
+                }
+                track.remove(batch)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "track waits: ${e.message}")
+        } finally { flushing = false }
+    }
 
     /** Sends this phone's fix (from [ShareService]). Returns false when the server refused it. */
     suspend fun sendPosition(share: Sharing, lat: Double, lng: Double, speed: Float?, heading: Float?, accuracy: Float?, track: Boolean): Boolean = try {
@@ -284,6 +359,11 @@ object Rides {
     suspend fun tripStillLive(tripId: String): Boolean = try {
         api.select("trips?select=status&id=eq.$tripId").objects().firstOrNull()?.optString("status") == "live"
     } catch (e: Exception) { true }
+
+    /** Is a trip live right now? Unlike [tripStillLive], no connection means no. (Reminders) */
+    suspend fun isTripLive(tripId: String): Boolean = runCatching {
+        api.session != null && api.select("trips?select=status&id=eq.$tripId").objects().firstOrNull()?.optString("status") == "live"
+    }.getOrDefault(false)
 
     // endregion
 
@@ -334,9 +414,10 @@ object Rides {
         api.call("DELETE", "/rest/v1/group_members?group_id=eq.$groupId&user_id=eq.$userId", prefer = "return=minimal")
     }
 
-    fun updateProfile(name: String, bike: String?, done: (Boolean) -> Unit) = launchAction(done) {
+    fun updateProfile(name: String, bike: String?, upi: String?, done: (Boolean) -> Unit) = launchAction(done) {
         api.call("PATCH", "/rest/v1/profiles?id=eq.$myId",
-            JSONObject().put("name", name).put("bike", bike ?: JSONObject.NULL).toString(), "return=minimal")
+            JSONObject().put("name", name).put("bike", bike ?: JSONObject.NULL)
+                .put("upi", upi ?: JSONObject.NULL).toString(), "return=minimal")
     }
 
     // endregion
@@ -376,6 +457,29 @@ object Rides {
     fun endTrip(trip: Trip, done: (Boolean) -> Unit) = launchAction(done) {
         api.rpc("end_trip", JSONObject().put("p_trip", trip.id))
         if (_sharing.value?.tripId == trip.id) stopSharing()
+    }
+
+    fun setRoles(tripId: String, lead: String?, sweep: String?, done: (Boolean) -> Unit = {}) = launchAction(done) {
+        api.call("PATCH", "/rest/v1/trips?id=eq.$tripId",
+            JSONObject().put("lead_id", lead ?: JSONObject.NULL).put("sweep_id", sweep ?: JSONObject.NULL).toString(), "return=minimal")
+    }
+
+    /** Null when it couldn't be loaded. */
+    suspend fun expenses(tripId: String): List<Expense>? = runCatching {
+        api.select("trip_expenses?select=*&trip_id=eq.$tripId&order=created_at.asc").objects().map(Rows::expense)
+    }.getOrNull()
+
+    fun addExpense(tripId: String, title: String, paise: Long, shares: List<String>, done: (Boolean) -> Unit) = launchAction(done) {
+        api.call("POST", "/rest/v1/trip_expenses", JSONObject().put("trip_id", tripId).put("paid_by", myId).put("title", title)
+            .put("paise", paise).put("shares", JSONArray(shares)).toString(), "return=minimal")
+    }
+
+    fun deleteExpense(id: String, done: (Boolean) -> Unit) = launchAction(done) {
+        api.call("DELETE", "/rest/v1/trip_expenses?id=eq.$id", prefer = "return=minimal")
+    }
+
+    fun deleteMyTrack(tripId: String, done: (Boolean) -> Unit) = launchAction(done) {
+        api.rpc("delete_my_track", JSONObject().put("p_trip", tripId))
     }
 
     suspend fun tripStats(tripId: String): List<RiderStat> = runCatching {

@@ -22,12 +22,26 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- MotoPlay: reminders come back after a restart; group voice uses the microphone. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
     <!-- "Report a problem on GitHub" asks whether any browser opens web links (Android 11+ package visibility). -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
+        </intent>
+        <!-- MotoPlay: UPI apps for paying a rider back, and the phone's speech engine for ride alerts. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <!-- MotoPlay: turn-by-turn opens the Google Maps app. -->
         <package android:name="com.google.android.apps.maps" />
@@ -85,6 +99,18 @@
             android:exported="false"
             android:foregroundServiceType="location" />
 
+        <!-- MotoPlay: records a ride of one's own (rides/RideRecorder). -->
+        <service
+            android:name=".rides.RideRecorder"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- MotoPlay: group voice keeps the microphone while the screen is off (rides/VoiceCall). -->
+        <service
+            android:name=".rides.VoiceService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
         <!-- Lets Macrobenchmark and Perfetto trace the release build from adb (no debugging, no
              data access); Android's recommended setting for measuring release builds. -->
         <profileable android:shell="true" tools:targetApi="29" />
@@ -102,6 +128,28 @@
                 <action android:name="com.carlink.motoplay.RTX_STOP" />
             </intent-filter>
         </receiver>
+
+        <!-- MotoPlay: Regroup / Fuel stop from the RTX's buttons during a shared trip (RideButtonReceiver). -->
+        <receiver
+            android:name=".settings.RideButtonReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.carlink.motoplay.RTX_RIDE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- MotoPlay: trip, papers and service reminders; set again after a restart or an update. -->
+        <receiver
+            android:name=".rides.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".rides.RideRecorderStop"
+            android:exported="false" />
 
         <!-- MotoPlay: start and stop with the bike's Bluetooth (BikeLink). -->
         <receiver

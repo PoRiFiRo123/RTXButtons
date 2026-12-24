@@ -57,7 +57,6 @@
     <string name="carlink_rides_invite_qr">QR code to join the group</string>
     <string name="carlink_rides_invite_code_hint">Invite code</string>
     <string name="carlink_rides_invite_code">Invite code</string>
-    <string name="carlink_rides_invite_message">Join my riding group "%1$s" on MotoPlay: open Rides › Join group and enter %2$s, or open %3$s</string>
     <string name="carlink_rides_new_code">Make a new code (the old one stops working)</string>
     <string name="carlink_rides_join_body">Enter the 8-character code from an invite.</string>
     <string name="carlink_rides_code_not_found">No group has this code. Check it with the person who invited you.</string>

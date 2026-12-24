@@ -4,16 +4,23 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-/** Where CarLink's releases are published (built locally and uploaded; docs/RELEASING.md). */
+/** Where MotoPlay's releases are published: every build of main, by CI (.github/workflows/motoplay-build.yml). */
 object ReleaseRepo {
-    const val OWNER_REPO = "F-e-n-y-x/CarLink"
+    const val OWNER_REPO = "PoRiFiRo123/RTXButtons"
     const val LATEST_URL = "https://api.github.com/repos/$OWNER_REPO/releases/latest"
     /** The newest releases, pre-releases included (drafts are visible only when signed in): "Get test versions". */
     const val LIST_URL = "https://api.github.com/repos/$OWNER_REPO/releases?per_page=20"
     const val DOWNLOAD_PREFIX = "https://github.com/$OWNER_REPO/releases/download/"
     const val ACCEPT = "application/vnd.github+json"
 
-    fun apkName(version: AppVersion) = "CarLink-$version.apk"
+    fun apkName(@Suppress("UNUSED_PARAMETER") version: AppVersion) = "MotoPlay.apk"
+
+    private val BUILD_TAG = Regex("""motoplay-build-(\d{1,6})""")
+    /** Build N of CI is version 2.(N/100).(N%100), so its versionCode is 20000 + N and always rises (app/build.gradle.kts). */
+    fun versionOf(tag: String?): AppVersion? = tag?.trim()?.let(BUILD_TAG::matchEntire)?.let { m ->
+        val build = m.groupValues[1].toInt()
+        if (build >= 10_000) null else AppVersion(2, build / 100, build % 100)
+    }
     fun checksumName(version: AppVersion) = "${apkName(version)}.sha256"
 }
 
@@ -41,7 +48,7 @@ sealed interface ParsedRelease {
 /**
  * Parses `GET /repos/{owner}/{repo}/releases/latest`. That endpoint already skips drafts and
  * pre-releases; they are rejected here as well. A release is usable only when its tag is
- * `vX.Y.Z` and it has the assets `CarLink-X.Y.Z.apk` and `CarLink-X.Y.Z.apk.sha256`, both
+ * `motoplay-build-N` and it has the assets `MotoPlay.apk` and `MotoPlay.apk.sha256`, both
  * served from this repository's release downloads.
  */
 object ReleaseParser {
@@ -70,7 +77,7 @@ object ReleaseParser {
         if (release.optBoolean("draft")) return ParsedRelease.Unusable(ParsedRelease.Reason.DRAFT)
         if (!allowPrerelease && release.optBoolean("prerelease")) return ParsedRelease.Unusable(ParsedRelease.Reason.PRERELEASE)
         val tag = release.optString("tag_name")
-        val version = AppVersion.parseTag(tag) ?: return ParsedRelease.Unusable(ParsedRelease.Reason.MALFORMED_TAG)
+        val version = ReleaseRepo.versionOf(tag) ?: return ParsedRelease.Unusable(ParsedRelease.Reason.MALFORMED_TAG)
         val assets = release.optJSONArray("assets")
         var apk: Pair<String, Long>? = null
         var checksum: String? = null
@@ -88,7 +95,7 @@ object ReleaseParser {
         return ParsedRelease.Usable(ReleaseInfo(
             tag = tag.trim(),
             version = version,
-            title = release.optString("name").takeIf { it.isNotBlank() && it != "null" } ?: "CarLink $version",
+            title = release.optString("name").takeIf { it.isNotBlank() && it != "null" } ?: "MotoPlay $version",
             notes = release.optString("body").takeIf { it != "null" }.orEmpty(),
             apkUrl = apk.first,
             apkSize = apk.second.coerceAtLeast(0L),

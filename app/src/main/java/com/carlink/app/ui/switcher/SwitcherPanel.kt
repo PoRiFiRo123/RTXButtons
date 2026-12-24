@@ -137,6 +137,8 @@ interface SwitcherActions {
     fun openStereoLauncher() {}
     /** MotoPlay: the ride map over the projection (which keeps running); Back returns to it. */
     fun openMap() {}
+    /** MotoPlay: ignore touches (rain, gloves) until the chip on screen is held. */
+    fun lockTouches() {}
 }
 
 /** The night-mode tile's cycle: Day, Night, Automatic; a schedule set in Settings goes on to Day. */
@@ -393,6 +395,9 @@ private fun QuickToggles(ui: SwitcherUi, actions: SwitcherActions, enabled: Bool
         QuickTile(R.drawable.carlink_ic_navigation, stringResource(R.string.carlink_map),
             stringResource(R.string.carlink_map_open), active = false,
             { if (enabled) actions.openMap() }, Modifier.weight(1f))
+        QuickTile(R.drawable.carlink_ic_lock, stringResource(R.string.carlink_lock),
+            stringResource(R.string.carlink_lock_tile), active = false,
+            { if (enabled) actions.lockTouches() }, Modifier.weight(1f))
     }
     Spacer(Modifier.height(6.dp))
     Text(stringResource(R.string.carlink_switcher_night_next), style = MaterialTheme.typography.bodySmall,

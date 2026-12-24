@@ -14,9 +14,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.carlink.app.R
+import com.carlink.app.rides.RidePrefs
 import com.carlink.app.settings.BikeLink
 import com.carlink.app.settings.RideGuard
 import com.carlink.app.settings.RideMapPrefs
+import com.carlink.app.switcher.SwitcherController
 import com.carlink.app.ui.premium.GlassSheet
 import com.carlink.app.ui.premium.SheetHeader
 
@@ -77,6 +79,37 @@ internal fun MotoPlayBikeGroup() {
                 }
             }
         }
+    }
+}
+
+/** MotoPlay's Riding group under Settings → Car: alerts, handlebar messages and the bike screen. Each applies at once. */
+@Composable
+internal fun MotoPlayRidingGroup() {
+    val context = LocalContext.current
+    var spoken by remember { mutableStateOf(RidePrefs.spoken(context)) }
+    var buttons by remember { mutableStateOf(RidePrefs.buttons(context)) }
+    var strip by remember { mutableStateOf(RidePrefs.strip(context)) }
+    var record by remember { mutableStateOf(RidePrefs.record(context)) }
+    var sunlight by remember { mutableStateOf(RidePrefs.sunlight(context)) }
+    var glove by remember { mutableStateOf(RidePrefs.glove(context)) }
+    GlassGroup(header = { GroupHeader(stringResource(R.string.carlink_settings_group_ride)) }) {
+        SwitchRow(stringResource(R.string.carlink_settings_spoken), spoken, { on -> spoken = on; RidePrefs.setSpoken(context, on) },
+            description = stringResource(R.string.carlink_settings_spoken_detail), icon = R.drawable.carlink_ic_volume_up)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_buttons), buttons, { on -> buttons = on; RidePrefs.setButtons(context, on) },
+            description = stringResource(R.string.carlink_settings_buttons_detail), icon = R.drawable.carlink_ic_skip_next)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_strip), strip, { on -> strip = on; RidePrefs.setStrip(context, on); SwitcherController.onRideSettingChanged() },
+            description = stringResource(R.string.carlink_settings_strip_detail), icon = R.drawable.carlink_ic_near_me)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_record), record, { on -> record = on; RidePrefs.setRecord(context, on) },
+            description = stringResource(R.string.carlink_settings_record_detail), icon = R.drawable.carlink_ic_route)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_sunlight), sunlight, { on -> sunlight = on; RidePrefs.setSunlight(context, on); SwitcherController.onRideSettingChanged() },
+            description = stringResource(R.string.carlink_settings_sunlight_detail), icon = R.drawable.carlink_ic_light_mode)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_glove), glove, { on -> glove = on; RidePrefs.setGlove(context, on) },
+            description = stringResource(R.string.carlink_settings_glove_detail), icon = R.drawable.carlink_ic_open_with)
     }
 }
 

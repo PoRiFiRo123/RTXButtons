@@ -149,6 +149,9 @@ object SwitcherController {
         if (installed) evaluate()
     }
 
+    /** MotoPlay: the heat guard or a riding setting changed. */
+    fun onRideSettingChanged() { if (installed) main.post { evaluate() } }
+
     private fun observeSession() {
         if (observingSession != null) return
         val connection = Connection.get(app)
@@ -192,6 +195,11 @@ object SwitcherController {
         else removePrompt()
         val show = SwitcherRules.shouldShow(session, front.projections, front.carLinkScreenInFront,
             canDrawOverlays(), preferences.floatingSwitcher, promptShowing = prompt != null)
+        // MotoPlay: what belongs to a projection in front, whether or not the bubble is switched on.
+        val projecting = SwitcherRules.shouldShow(session, front.projections, front.carLinkScreenInFront, canDrawOverlays(), enabled = true)
+        RiderStrip.setVisible(app, projecting)
+        SunlightScreen.update(app, projecting)
+        if (!projecting) TouchLock.unlock(app)
         val inputs = "show=$show phase=${(session as? com.carlink.core.connection.SessionState.Active)?.phase?.javaClass?.simpleName} " +
             "projections=${front.projections} carLinkInFront=${front.carLinkScreenInFront} overlay=${canDrawOverlays()} " +
             "enabled=${preferences.floatingSwitcher} prompt=${prompt != null}"
@@ -455,6 +463,11 @@ object SwitcherController {
         override fun openMap() {
             closePanel()
             runCatching { app.startActivity(HomeActivity.mapIntent(app)) }.onFailure { Log.w(TAG, "cannot open the map", it) }
+        }
+
+        override fun lockTouches() {
+            closePanel()
+            TouchLock.lock(app)
         }
 
         override fun showPage(page: SwitcherPage) {

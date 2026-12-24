@@ -35,6 +35,9 @@ object BikeLink {
     private var appContext: Context? = null
     private val stopRide = Runnable {
         val context = appContext ?: return@Runnable
+        com.carlink.app.rides.RideRecorder.stop(context)
+        savePark(context)
+        if (!autoStartStop(context)) return@Runnable
         if (Connection.get(context).state.value is SessionState.Active) {
             EventLog.add("CarLink", "bike off for ${STOP_DELAY_MS / 1000} s: stopping")
             Connection.get(context).disconnect()
@@ -72,10 +75,27 @@ object BikeLink {
         adapter?.bondedDevices.orEmpty().map { (it.name ?: it.address) to it.address }.sortedBy { it.first.lowercase() }
     }.getOrDefault(emptyList())
 
+    /** Where the bike was switched off, for My bike. Needs a fix from the last minutes; without one the old spot stays. */
+    @SuppressLint("MissingPermission")
+    private fun savePark(context: Context) {
+        if (!com.carlink.app.rides.ShareService.canShare(context)) return
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as? android.location.LocationManager ?: return
+        val fix = runCatching { manager.getProviders(true).mapNotNull { manager.getLastKnownLocation(it) }.maxByOrNull { it.time } }.getOrNull() ?: return
+        if (System.currentTimeMillis() - fix.time > 5 * 60_000L) return
+        com.carlink.app.rides.Garage.park(fix.latitude, fix.longitude)
+    }
+
     internal fun onBluetooth(context: Context, address: String, connected: Boolean) {
         val bike = address(context) ?: return
-        if (!address.equals(bike, ignoreCase = true) || !autoStartStop(context)) return
+        if (!address.equals(bike, ignoreCase = true)) return
         appContext = context.applicationContext
+        com.carlink.app.rides.Garage.init(context)
+        if (connected) com.carlink.app.rides.RideRecorder.bikeStarted = true
+        if (!autoStartStop(context)) {
+            main.removeCallbacks(stopRide)
+            if (!connected) main.postDelayed(stopRide, STOP_DELAY_MS)
+            return
+        }
         main.removeCallbacks(stopRide)
         main.removeCallbacks(openMap)
         if (connected) {

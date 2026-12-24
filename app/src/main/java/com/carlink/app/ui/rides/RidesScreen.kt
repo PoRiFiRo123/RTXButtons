@@ -54,6 +54,8 @@ internal sealed interface RidesPageKey {
     data class EditTrip(val groupId: String, val tripId: String?) : RidesPageKey
     data class Live(val groupId: String, val tripId: String?) : RidesPageKey
     data object Me : RidesPageKey
+    data object Bike : RidesPageKey
+    data class MyRide(val id: String) : RidesPageKey
 }
 
 private fun RidesPageKey.save(): String = when (this) {
@@ -63,6 +65,8 @@ private fun RidesPageKey.save(): String = when (this) {
     is RidesPageKey.EditTrip -> "edit|$groupId|${tripId ?: ""}"
     is RidesPageKey.Live -> "live|$groupId|${tripId ?: ""}"
     RidesPageKey.Me -> "me"
+    RidesPageKey.Bike -> "bike"
+    is RidesPageKey.MyRide -> "ride|$id"
 }
 
 private fun restore(s: String): RidesPageKey {
@@ -73,6 +77,8 @@ private fun restore(s: String): RidesPageKey {
         "edit" -> RidesPageKey.EditTrip(p[1], p.getOrNull(2)?.ifEmpty { null })
         "live" -> RidesPageKey.Live(p[1], p.getOrNull(2)?.ifEmpty { null })
         "me" -> RidesPageKey.Me
+        "bike" -> RidesPageKey.Bike
+        "ride" -> RidesPageKey.MyRide(p[1])
         else -> RidesPageKey.Home
     }
 }
@@ -93,6 +99,7 @@ internal class RidesNav(private val push: (RidesPageKey) -> Unit, val back: () -
 fun RidesScreen(bottomInset: Dp, joinCode: String?, openLive: Boolean, onConsumed: () -> Unit,
                 onAtRoot: (Boolean) -> Unit = {}, onLeaveLive: (() -> Unit)? = null) {
     val state by Rides.state.collectAsStateWithLifecycle()
+    val bikeLog by com.carlink.app.rides.Garage.items.collectAsStateWithLifecycle()
     var stack by rememberSaveable { mutableStateOf(listOf("home")) }
     var pendingJoin by rememberSaveable { mutableStateOf<String?>(null) }
     val pages = stack.map(::restore)
@@ -122,6 +129,8 @@ fun RidesScreen(bottomInset: Dp, joinCode: String?, openLive: Boolean, onConsume
                 if (stack.size <= 1) onLeaveLive?.invoke()
             })
             RidesPageKey.Me -> ProfilePage(state, nav)
+            RidesPageKey.Bike -> BikePage(state, bikeLog, nav)
+            is RidesPageKey.MyRide -> MyRidePage(bikeLog, page.id, nav)
         }
     }
 }
@@ -147,6 +156,11 @@ internal fun RidesHome(state: RidesState, nav: RidesNav, bottomInset: Dp, pendin
             !state.loadedOnce -> Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> SignedInHome(state, nav, onSheet = { sheet = it })
         }
+        // My bike works without signing in; signed in, it sits right under the live trip and sharing.
+        if (!state.signedIn || !state.configured) {
+            val log by com.carlink.app.rides.Garage.items.collectAsStateWithLifecycle()
+            BikeCard(log) { nav.open(RidesPageKey.Bike) }
+        }
     }
     when (sheet) {
         "create" -> GroupEditorSheet(null, onDone = { sheet = null })
@@ -165,6 +179,8 @@ private fun SignedInHome(state: RidesState, nav: RidesNav, onSheet: (String) -> 
             onDetails = { nav.open(RidesPageKey.TripPage(live.id)) })
     }
     SharingCard(state, sharing, onShare = { onSheet("share") })
+    val log by com.carlink.app.rides.Garage.items.collectAsStateWithLifecycle()
+    BikeCard(log) { nav.open(RidesPageKey.Bike) }
     SectionTitle(stringResource(R.string.carlink_rides_groups))
     if (state.groups.isEmpty()) {
         GlassCard(Modifier.fillMaxWidth()) {

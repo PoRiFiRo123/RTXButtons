@@ -29,6 +29,10 @@ object GoogleMapsApp {
     fun navigate(context: Context, place: Place, via: List<Place> = emptyList()): Boolean =
         routeUrl(place, via)?.let { open(context, it) } ?: false
 
+    /** On foot, back to the parked bike. */
+    fun walk(context: Context, place: Place): Boolean =
+        spot(place)?.let { open(context, "https://www.google.com/maps/dir/?api=1&destination=${Uri.encode(it)}&travelmode=walking") } ?: false
+
     /** Google Maps' own search results for [text]; the rider picks one and rides. */
     fun search(context: Context, text: String): Boolean =
         open(context, "https://www.google.com/maps/search/?api=1&query=" + Uri.encode(text.trim()))

@@ -131,6 +131,7 @@ object RideGuard {
             _status.value = current.copy(heat = heat)
             EventLog.add("CarLink", "ride guard: heat $heat (battery ${temp ?: "?"} °C, thermal $thermal)")
             onHeatChanged(heat, temp)
+            com.carlink.app.switcher.SwitcherController.onRideSettingChanged()
         }
         val percent = current.batteryPercent
         if (percent != null) {

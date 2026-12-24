@@ -243,7 +243,8 @@ internal fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelec
 /** A text field on the iOS fill, with its label above. */
 @Composable
 internal fun Field(label: String, value: String, onChange: (String) -> Unit, placeholder: String = "", singleLine: Boolean = true,
-                   max: Int = 60, capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences) {
+                   max: Int = 60, capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+                   keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text) {
     Column(Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
@@ -251,7 +252,7 @@ internal fun Field(label: String, value: String, onChange: (String) -> Unit, pla
         BasicTextField(
             value = value, onValueChange = { onChange(it.take(max)) }, singleLine = singleLine, textStyle = style,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(capitalization = capitalization),
+            keyboardOptions = KeyboardOptions(capitalization = capitalization, keyboardType = keyboard),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(CarLinkTokens.colors.fill)
                 .heightIn(min = if (singleLine) (if (isCarSize) 64.dp else 48.dp) else 96.dp)
                 .padding(horizontal = 14.dp, vertical = 12.dp),

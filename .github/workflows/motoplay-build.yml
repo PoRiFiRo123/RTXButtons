@@ -54,6 +54,7 @@ jobs:
     env:
       MOTOPLAY_SUPABASE_URL: ${{ needs.cloud.outputs.url }}
       MOTOPLAY_SUPABASE_KEY: ${{ needs.cloud.outputs.key }}
+      MOTOPLAY_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -126,6 +127,8 @@ jobs:
           ls -la app/build/outputs/apk/debug/
           # One APK per build, whatever the output name.
           cp "$(ls app/build/outputs/apk/debug/*.apk | head -1)" MotoPlay.apk
+          # MotoPlay's updater checks this before installing.
+          sha256sum MotoPlay.apk > MotoPlay.apk.sha256
 
       - uses: actions/upload-artifact@v4
         with:
@@ -140,7 +143,7 @@ jobs:
         run: |
           NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and Google Maps. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
           TAG="motoplay-build-${{ github.run_number }}"
-          gh release create "$TAG" MotoPlay.apk \
+          gh release create "$TAG" MotoPlay.apk MotoPlay.apk.sha256 \
             --title "MotoPlay (build ${{ github.run_number }})" --notes "$NOTES" --latest
 
   # MotoPlay for iPhone (apple/, SwiftUI): Rides with the same Supabase project. Unsigned archive,
@@ -215,7 +218,7 @@ jobs:
           mkdir -p shots
           for mode in dark light; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in rides map settings; do
+            for tab in rides map settings bike trip; do
               xcrun simctl terminate "$UDID" tech.nishitrk.motoplay || true
               xcrun simctl launch "$UDID" tech.nishitrk.motoplay -MotoPlayDemo -MotoPlayTab $tab
               sleep 6
