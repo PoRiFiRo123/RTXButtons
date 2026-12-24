@@ -18,6 +18,10 @@ packages:
   GoogleMapsSDK:
     url: https://github.com/googlemaps/ios-maps-sdk
     exactVersion: 11.4.0
+  # Group voice (App/VoiceCall.swift).
+  WebRTC:
+    url: https://github.com/stasel/WebRTC
+    exactVersion: 159.0.0
 targets:
   MotoPlay:
     type: application
@@ -26,6 +30,8 @@ targets:
     dependencies:
       - package: GoogleMapsSDK
         product: GoogleMaps
+      - package: WebRTC
+        product: WebRTC
     info:
       path: App/Info.plist
       properties:
@@ -42,7 +48,8 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: tech.nishitrk.motoplay
             CFBundleURLSchemes: [motoplay]
-        UIBackgroundModes: [location]
+        UIBackgroundModes: [location, audio]
+        NSMicrophoneUsageDescription: MotoPlay uses the microphone while you are in a group voice call.
         NSLocationWhenInUseUsageDescription: MotoPlay shows your position on the riders map and shares it with your group during a trip.
         NSLocationAlwaysAndWhenInUseUsageDescription: MotoPlay keeps sharing your position with your group during a trip while the screen is off. It stops when the trip ends or your timer runs out.
         NSCameraUsageDescription: MotoPlay scans a group's invite QR code.

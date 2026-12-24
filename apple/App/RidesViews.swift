@@ -5,6 +5,8 @@ import SwiftUI
 struct RidesHomeView: View {
   @Environment(Rides.self) private var rides
   @State private var sheet: String?
+  /// Screenshots open a page straight away (-MotoPlayTab bike).
+  @State private var opened: RideRoute? = Demo.page
 
   var body: some View {
     NavigationStack {
@@ -14,6 +16,8 @@ struct RidesHomeView: View {
           else if !rides.signedIn { SignInView() }
           else if !rides.loadedOnce { ProgressView().frame(maxWidth: .infinity).padding(40) }
           else { content }
+          // My bike works without signing in; signed in, it sits right under sharing.
+          if !rides.configured || !rides.signedIn { BikeCard() }
         }
         .padding(.horizontal, 16).padding(.bottom, 24)
       }
@@ -28,12 +32,15 @@ struct RidesHomeView: View {
       }
       .navigationDestination(for: RideRoute.self) { route in
         switch route {
+        case .bike: BikeView()
+        case .ride(let id): MyRideView(id: id)
         case .group(let id): GroupView(groupId: id)
         case .trip(let id): TripView(tripId: id)
         case .live(let g, let t): LiveMapView(groupId: g, tripId: t)
         case .edit(let g, let t): TripEditor(groupId: g, tripId: t)
         }
       }
+      .navigationDestination(item: $opened) { route in if route == .bike { BikeView() } else { TripView(tripId: "t1") } }
       .refreshable { await rides.load(quiet: false) }
     }
     .sheet(item: Binding(get: { sheet.map { SheetKey(id: $0) } }, set: { sheet = $0?.id })) { key in
@@ -51,6 +58,7 @@ struct RidesHomeView: View {
       NavigationLink(value: RideRoute.live(live.groupId, live.id)) { LiveTripCard(trip: live) }.buttonStyle(.plain)
     }
     SharingCard(onShare: { sheet = "share" })
+    BikeCard()
     Section {
       if rides.groups.isEmpty {
         VStack(alignment: .leading, spacing: 8) {
@@ -103,7 +111,7 @@ struct RidesHomeView: View {
   }
 }
 
-enum RideRoute: Hashable { case group(String), trip(String), live(String, String?), edit(String, String?) }
+enum RideRoute: Hashable { case bike, ride(String), group(String), trip(String), live(String, String?), edit(String, String?) }
 struct SheetKey: Identifiable { var id: String }
 
 /// A section heading above a card.
@@ -363,7 +371,8 @@ struct InviteSheet: View {
   var group: RideGroup
   var body: some View {
     let code = rides.group(group.id)?.inviteCode ?? group.inviteCode
-    let link = "motoplay://join/\(code)"
+    // An https page, so chat apps make it tappable; it opens motoplay://join/CODE (web/invite).
+    let link = "https://motoplay-ride.vercel.app/#\(code)"
     NavigationStack {
       VStack(spacing: 16) {
         Text("Riders scan the code with their camera or type it in MotoPlay › Rides › Join group.")
@@ -374,7 +383,7 @@ struct InviteSheet: View {
         }
         Text(code.chunked(4)).font(.system(size: 30, weight: .bold, design: .monospaced)).tracking(4)
         HStack(spacing: 12) {
-          ShareLink(item: "Join my riding group \"\(group.name)\" on MotoPlay: open Rides › Join group and enter \(code), or open \(link)") {
+          ShareLink(item: "Join my riding group \"\(group.name)\" on MotoPlay: \(link) (code \(code))") {
             Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity).padding(.vertical, 6)
           }.buttonStyle(.borderedProminent).foregroundStyle(Accent.onAccent)
           Button { UIPasteboard.general.string = code } label: {
@@ -552,8 +561,11 @@ struct ProfileView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var name = ""
   @State private var bike = ""
+  @State private var upi = ""
   @State private var saved = false
   @State private var confirm: String?
+
+  private var upiOk: Bool { upi.isEmpty || upi.wholeMatch(of: /[A-Za-z0-9._\-]{2,}@[A-Za-z0-9.\-]{2,}/) != nil }
 
   var body: some View {
     Form {
@@ -561,19 +573,21 @@ struct ProfileView: View {
       Section {
         TextField("Your name", text: $name).textInputAutocapitalization(.words)
         TextField("Your bike (TVS Apache RTX)", text: $bike).textInputAutocapitalization(.words)
+        TextField("UPI ID, name@bank (optional)", text: $upi).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.emailAddress)
         Button(saved ? "Saved" : "Save") {
-          Task { saved = await rides.updateProfile(name: name.trimmingCharacters(in: .whitespaces), bike: bike.isEmpty ? nil : bike) }
-        }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || saved)
-      } footer: { Text("Riders in your groups see your name and bike.") }
+          Task { saved = await rides.updateProfile(name: name.trimmingCharacters(in: .whitespaces), bike: bike.isEmpty ? nil : bike, upi: upi.isEmpty ? nil : upi) }
+        }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || !upiOk || saved)
+      } footer: { Text(upiOk ? "Riders in your groups see your name, bike and UPI ID, so they can pay you back." : "That does not look like a UPI ID.") }
       Section {
         Button("Sign out") { confirm = "out" }
         Button("Delete account", role: .destructive) { confirm = "delete" }
       }
     }
     .navigationTitle("Profile")
-    .onAppear { name = rides.me?.name ?? ""; bike = rides.me?.bike ?? "" }
+    .onAppear { name = rides.me?.name ?? ""; bike = rides.me?.bike ?? ""; upi = rides.me?.upi ?? "" }
     .onChange(of: name) { saved = false }
     .onChange(of: bike) { saved = false }
+    .onChange(of: upi) { _, new in saved = false; let t = new.trimmingCharacters(in: .whitespaces); if t != new { upi = t } }
     .confirmationDialog(confirm == "out" ? "Sign out?" : "Delete your account?",
                         isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }), titleVisibility: .visible) {
       Button(confirm == "out" ? "Sign out" : "Delete", role: .destructive) {

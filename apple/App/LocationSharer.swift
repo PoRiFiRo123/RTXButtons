@@ -4,7 +4,7 @@ import Foundation
 /// This phone's GPS while sharing: keeps running with the screen off (background location, the blue
 /// pill in the status bar) until sharing stops. Fixes go to `onFix`; Rides sends them.
 final class LocationSharer: NSObject, CLLocationManagerDelegate {
-  struct Fix { var lat: Double; var lng: Double; var speed: Double?; var heading: Double?; var accuracy: Double }
+  struct Fix { var lat: Double; var lng: Double; var speed: Double?; var heading: Double?; var accuracy: Double; var at: Date }
 
   private let manager = CLLocationManager()
   private var session: AnyObject?
@@ -60,7 +60,7 @@ final class LocationSharer: NSObject, CLLocationManagerDelegate {
     guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 200 else { return }
     lastLocation = l
     onFix?(Fix(lat: l.coordinate.latitude, lng: l.coordinate.longitude, speed: l.speed >= 0 ? l.speed : nil,
-               heading: l.course >= 0 ? l.course : nil, accuracy: l.horizontalAccuracy))
+               heading: l.course >= 0 ? l.course : nil, accuracy: l.horizontalAccuracy, at: l.timestamp))
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

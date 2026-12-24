@@ -11,6 +11,7 @@ struct TripView: View {
   @State private var track: [TrackPoint] = []
   @State private var confirm: String?
   @State private var goLive = false
+  @State private var deleteTrack = false
   @State private var camera = MapCamera()
 
   var body: some View {
@@ -69,6 +70,8 @@ struct TripView: View {
             }
           }
 
+          RouteAhead(trip: trip)
+
           switch trip.status {
           case .live:
             NavigationLink(value: RideRoute.live(trip.groupId, trip.id)) {
@@ -107,6 +110,13 @@ struct TripView: View {
               Text(stats == nil ? "Loading…" : "No one shared their position on this ride.").font(.subheadline).foregroundStyle(Theme.text2).card()
             }
           }
+          let mine = stats?.first { $0.userId == rides.myId }
+          if trip.status == .done, let mine, mine.distanceKm > 0 {
+            RideCard.ShareButton(title: trip.title, at: trip.startedAt ?? trip.startsAt, km: mine.distanceKm, minutes: mine.movingMin, riders: stats?.count,
+                                 path: track.filter { $0.userId == rides.myId }.map { ($0.lat, $0.lng) })
+          }
+          RolesSection(trip: trip, members: members, canManage: canManage)
+          CostsSection(trip: trip, members: members)
           Header("Riders")
           VStack(spacing: 0) {
             let order: [Rsvp?] = [.going, .maybe, nil, .no]
@@ -123,6 +133,14 @@ struct TripView: View {
               }
             }
           }.background(Theme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+          if trip.status == .done, mine != nil {
+            Button("Delete my track", role: .destructive) { deleteTrack = true }.frame(maxWidth: .infinity)
+              .confirmationDialog("Delete your track of this ride?", isPresented: $deleteTrack, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                  Task { _ = await rides.deleteMyTrack(trip.id); track = await rides.track(trip.id); stats = await rides.stats(trip.id) }
+                }
+              } message: { Text("Your route and stats of this ride are removed for everyone. Tracks are deleted by themselves after a year.") }
+          }
           if canManage && trip.status != .live {
             Button(role: .destructive) { confirm = "delete" } label: { Label("Delete trip", systemImage: "trash").frame(maxWidth: .infinity) }
               .buttonStyle(.bordered)

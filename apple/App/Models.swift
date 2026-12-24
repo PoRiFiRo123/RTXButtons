@@ -21,7 +21,7 @@ struct Place: Codable, Hashable {
   var hasPoint: Bool { lat != nil && lng != nil }
 }
 
-struct Profile: Hashable { var id: String; var name: String; var bike: String? }
+struct Profile: Hashable { var id: String; var name: String; var bike: String?; var upi: String? }
 
 struct RideGroup: Identifiable, Hashable {
   var id: String
@@ -38,6 +38,7 @@ struct Member: Identifiable, Hashable {
   var name: String
   var bike: String?
   var role: Role
+  var upi: String?
   var id: String { userId }
 }
 
@@ -55,6 +56,11 @@ struct Trip: Identifiable, Hashable {
   var endedAt: Date?
   var createdBy: String?
   var rsvps: [String: Rsvp] = [:]
+  /// The rider in front and the one at the back, chosen by the organisers.
+  var leadId: String?
+  var sweepId: String?
+  /// The route's places with a point, in riding order.
+  var route: [Place] { ([meet].compactMap { $0 } + stops + [dest].compactMap { $0 }).filter(\.hasPoint) }
   var going: Int { rsvps.values.filter { $0 == .going }.count }
 }
 
@@ -141,7 +147,7 @@ enum Rows {
                 meet: place("meet"), dest: place("dest"), stops: stops,
                 status: TripStatus(rawValue: o["status"] as? String ?? "") ?? .planned,
                 startedAt: Time.parse(o["started_at"] as? String), endedAt: Time.parse(o["ended_at"] as? String),
-                createdBy: str(o, "created_by"), rsvps: rsvps)
+                createdBy: str(o, "created_by"), rsvps: rsvps, leadId: str(o, "lead_id"), sweepId: str(o, "sweep_id"))
   }
 
   static func position(_ o: JSON) -> RiderPosition? {

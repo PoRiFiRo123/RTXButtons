@@ -12,6 +12,7 @@ struct LiveMapView: View {
   @State private var now = Date.now
   @State private var banner: String?
   @State private var shareSheet = false
+  @State private var reporting = false
   @State private var camera = MapCamera()
   /// The bottom panel's height: the map keeps its logo and riders above it.
   @State private var panelHeight: CGFloat = 0
@@ -21,15 +22,17 @@ struct LiveMapView: View {
     let riders = (rides.positions[groupId] ?? []).filter { trip == nil || $0.tripId == trip?.id || $0.tripId == nil }
     let behind = trip == nil ? Set<String>() : Set(Geo.fellBehind(riders, now: now).map(\.userId))
     let pins = makePins(trip: trip, riders: riders, behind: behind)
+    // A hazard far off must not zoom "Fit all" out, so it isn't among the pins.
+    let hazards = (rides.hazards[groupId] ?? []).map { MapPin(id: "hazard\($0.id)", lat: $0.lat, lng: $0.lng, label: "!", hex: "#FF453A", kind: .place) }
     ZStack {
-      RideMapView(pins: pins, camera: camera, insets: UIEdgeInsets(top: 70, left: 8, bottom: panelHeight + 20, right: 8),
+      RideMapView(pins: pins + hazards, camera: camera, insets: UIEdgeInsets(top: 70, left: 8, bottom: panelHeight + 20, right: 8),
                   onUserPan: { follow = false }).ignoresSafeArea()
       VStack(spacing: 10) {
         // Who's on the map.
         VStack(alignment: .leading, spacing: 2) {
           Text(trip?.title ?? rides.group(groupId)?.name ?? "").font(.headline).lineLimit(1)
           let fresh = riders.filter { !$0.stale(now) }.count
-          Text(fresh == 1 ? "1 rider on the map" : "\(fresh) riders on the map").font(.caption).foregroundStyle(Theme.text2)
+          Text((fresh == 1 ? "1 rider on the map" : "\(fresh) riders on the map") + gap(trip, riders)).font(.caption).foregroundStyle(Theme.text2)
         }
         .padding(.horizontal, 16).padding(.vertical, 8).glass(20)
         if let text = banner ?? behindText(behind, riders) {
@@ -74,6 +77,27 @@ struct LiveMapView: View {
       Task { try? await Task.sleep(for: .seconds(8)); if banner == a.title { banner = nil } }
     }
     .sheet(isPresented: $shareSheet) { ShareSheet(fixedGroup: groupId) }
+    .sheet(isPresented: $reporting) {
+      VStack(alignment: .leading, spacing: 14) {
+        Text("What is on the road?").font(.title2.bold())
+        Text("Your group sees it on the map for 12 hours and hears it when they get close.").font(.subheadline).foregroundStyle(Theme.text2)
+        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+          ForEach(HazardKind.allCases, id: \.self) { kind in
+            Button {
+              reporting = false
+              Task { let ok = await rides.report(hazard: kind, group: groupId); banner = ok ? "Sent to the group" : "Waiting for your position" }
+            } label: { Text(kind.label).bold().frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.bordered).tint(Theme.orange)
+          }
+        }
+      }.padding(20).presentationDetents([.medium])
+    }
+  }
+
+  /// How far the lead and the sweep are apart.
+  private func gap(_ trip: Trip?, _ riders: [RiderPosition]) -> String {
+    guard let a = riders.first(where: { $0.userId == trip?.leadId && !$0.stale(now) }),
+          let b = riders.first(where: { $0.userId == trip?.sweepId && !$0.stale(now) }) else { return "" }
+    return " · Lead to sweep \(BikeMath.short(Geo.km(a.lat, a.lng, b.lat, b.lng)))"
   }
 
   private func makePins(trip: Trip?, riders: [RiderPosition], behind: Set<String>) -> [MapPin] {
@@ -85,7 +109,7 @@ struct LiveMapView: View {
     }
     for r in riders where r.userId != rides.myId {
       let stale = r.stale(now)
-      pins.append(MapPin(id: r.userId, lat: r.lat, lng: r.lng, label: r.name,
+      pins.append(MapPin(id: r.userId, lat: r.lat, lng: r.lng, label: r.name + (r.userId == trip?.leadId ? " · Lead" : r.userId == trip?.sweepId ? " · Sweep" : ""),
                          sub: stale ? "last seen \(Fmt.ago(r.age(now)))" : behind.contains(r.userId) ? "fell behind" : "\(r.kmh) km/h",
                          hex: behind.contains(r.userId) ? "#FF453A" : Accent.hexString(Accent.rider(r.userId)), dim: stale))
     }
@@ -107,11 +131,13 @@ struct LiveMapView: View {
   @ViewBuilder private func panel(trip: Trip?) -> some View {
     let mine = rides.sharing.flatMap { $0.groupId == groupId ? $0 : nil }
     VStack(spacing: 10) {
+      VoiceRow(groupId: groupId)
       if let trip {
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 10) {
             quick("person.3.fill", "Regroup") { await rides.send(alert: .regroup, group: groupId, trip: trip.id) }
             quick("fuelpump.fill", "Fuel stop") { await rides.send(alert: .fuel, group: groupId, trip: trip.id) }
+            quickButton("exclamationmark.triangle.fill", "Report") { reporting = true }
             quick("pause.circle.fill", "I'm stopping") { await rides.send(alert: .stop, group: groupId, trip: trip.id) }
           }
         }
@@ -137,9 +163,11 @@ struct LiveMapView: View {
   }
 
   private func quick(_ symbol: String, _ label: String, send: @escaping () async -> Bool) -> some View {
-    Button {
-      Task { let ok = await send(); if ok { banner = "Sent to the group" } }
-    } label: {
+    quickButton(symbol, label) { Task { let ok = await send(); if ok { banner = "Sent to the group" } } }
+  }
+
+  private func quickButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
       Label(label, systemImage: symbol).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 9)
         .background(Theme.fill, in: Capsule())
     }.buttonStyle(.plain)

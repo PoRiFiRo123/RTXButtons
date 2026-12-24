@@ -7,7 +7,7 @@ struct MotoPlayApp: App {
   var body: some Scene {
     WindowGroup {
       RootView()
-        .environment(rides)
+        .environment(rides).environment(Garage.shared).environment(RideRecorder.shared).environment(VoiceCall.shared)
         .task { if Demo.on { Demo.load(rides) } else { rides.start() } }
         .onOpenURL { rides.handle($0) }
     }

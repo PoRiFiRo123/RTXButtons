@@ -7,6 +7,7 @@ struct SettingsView: View {
   @AppStorage("motoplay.theme") private var theme = "system"
   @AppStorage("motoplay.accent") private var accent = "orange"
   @AppStorage("motoplay.accentCustom") private var accentCustom = "#FF9F0A"
+  @AppStorage("motoplay.spoken") private var spoken = true
   @State private var custom = Color.orange
 
   var body: some View {
@@ -34,6 +35,7 @@ struct SettingsView: View {
           }
           .padding(.vertical, 4)
         }
+        Section { Toggle("Spoken alerts", isOn: $spoken) } header: { Text("Riding") } footer: { Text("Says regroup, fuel stop, hazards and rain in your helmet during a trip.") }
         if rides.signedIn {
           Section("Rider") {
             NavigationLink { ProfileView() } label: {

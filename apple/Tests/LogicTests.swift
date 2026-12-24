@@ -46,4 +46,45 @@ final class LogicTests: XCTestCase {
     // {"sub":"abc"} as a JWT payload
     XCTAssertEqual(Rides.subject("x.eyJzdWIiOiJhYmMifQ.y"), "abc")
   }
+
+  func testPolylineMatchesAndroid() {
+    let points = [(38.5, -120.2), (40.7, -120.95), (43.252, -126.453)]
+    XCTAssertEqual(Polyline.encode(points), "_p~iF~ps|U_ulLnnqC_mqNvxq`@")
+    XCTAssertEqual(Polyline.decode("_p~iF~ps|U_ulLnnqC_mqNvxq`@").map(\.0), [38.5, 40.7, 43.252])
+    XCTAssertEqual(Polyline.thin(Array(1...10), 4), [1, 4, 7, 10])
+  }
+
+  func testCostsSettleToThePaisa() {
+    let list = [Expense(id: "1", paidBy: "a", title: "Fuel", paise: 10_000, shares: ["a", "b", "c"]), Expense(id: "2", paidBy: "b", title: "Tea", paise: 3_000, shares: ["b", "c"])]
+    XCTAssertEqual(Costs.balances(list), ["a": 6666, "b": -1833, "c": -4833])
+    XCTAssertEqual(Costs.settle(list), [Costs.Payment(from: "c", to: "a", paise: 4833), Costs.Payment(from: "b", to: "a", paise: 1833)])
+    XCTAssertEqual(Costs.upiURL("a@b", name: "Asha", paise: 4805, note: "Trip")?.absoluteString, "upi://pay?pa=a@b&pn=Asha&am=48.05&cu=INR&tn=Trip")
+  }
+
+  func testMileageAndFuelStops() {
+    let fills = [BikeMath.Fill(odo: 1000, litres: 10, full: true), BikeMath.Fill(odo: 1200, litres: 4, full: false), BikeMath.Fill(odo: 1400, litres: 6, full: true)]
+    XCTAssertEqual(BikeMath.mileage(fills) ?? 0, 40, accuracy: 0.001)
+    XCTAssertEqual(BikeMath.fuelStops(300, tank: 10, mileage: 40), 0)
+    XCTAssertEqual(BikeMath.fuelStops(400, tank: 10, mileage: 40), 1)
+  }
+
+  func testReadsOpenMeteo() {
+    let json = #"{"hourly":{"time":[0,3600,7200,10800],"precipitation_probability":[0,10,80,null],"precipitation":[0,0,1.4,0],"temperature_2m":[20,21,19.6,18]}}"#
+    let spot = RideWeather.Spot(name: "A", lat: 13, lng: 77.6, at: Date(timeIntervalSince1970: 7300))
+    let f = RideWeather.read(Data(json.utf8), [spot])
+    XCTAssertEqual(f?.first?.chance, 80)
+    XCTAssertEqual(f?.first?.wet, true)
+  }
+
+  @MainActor func testWaitingPointsSurviveAndLeaveOnlyWhenSent() {
+    let file = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).jsonl")
+    let a = (1...3).map { OfflineTrack.Point(t: "t1", a: 12.9, o: 77.5, s: $0 == 2 ? nil : 8.5, at: Date(timeIntervalSince1970: Double($0))) }
+    let b = OfflineTrack.Point(t: "t2", a: 1, o: 2, s: 3, at: Date(timeIntervalSince1970: 9))
+    let queue = OfflineTrack(file: file)
+    (a + [b]).forEach(queue.add)
+    let again = OfflineTrack(file: file)
+    XCTAssertEqual(again.batch(), a)
+    again.remove(a)
+    XCTAssertEqual(OfflineTrack(file: file).batch(), [b])
+  }
 }
