@@ -30,7 +30,7 @@ During a call the keys work as usual. Switch it off in **Settings → Car → RT
   Turn-by-turn is handed to the Google Maps app on purpose: Google's terms allow its in-app navigation SDK only in commercial apps, and rule out building a navigator from its map and directions services. For the same reason nothing else may draw a map in the app: no OpenStreetMap or Mapbox next to Google's.
 
 - **Rides**: riding groups, trips and a live map of your riders, on Android MotoPlay and on the MotoPlay iPhone app (below).
-  - Sign in with Google. Groups: create, edit, delete; invite by code, link (`motoplay://join/CODE`) or QR; owner, admins and riders; remove riders, leave, hand the group over.
+  - Sign in with Google. Groups: create, edit, delete; invite by code, link (`https://motoplay-ride.vercel.app/#CODE`, which opens `motoplay://join/CODE`; page in `web/invite`) or QR; owner, admins and riders; remove riders, leave, hand the group over.
   - Trips: name, date and time, meeting point, stops and destination (picked on the map), notes; Going / Maybe / Not going; the owner, an admin or the trip's creator starts and ends it; past rides with each rider's distance, riding time, top speed and route.
   - Live map: everyone sharing, with name and speed, "last seen" when a signal is over 2 minutes old, Follow me and Show all riders, a warning when a rider is over 2 km from everyone else, and Regroup, Fuel stop and I'm stopping messages (also as notifications).
   - Sharing: automatic while a trip you didn't answer "Not going" to is live, or by hand for 30 min, 1 h or 2 h. It keeps working with the screen off (Android: a location foreground service with a Stop button; iPhone: background location) and stops when the trip ends or the timer runs out.
@@ -38,6 +38,15 @@ During a call the keys work as usual. Switch it off in **Settings → Car → RT
   - Map: Google Maps (Maps SDK for Android and for iOS). A trip's places open in Google Maps with one tap, and "Ride this route in Google Maps" takes the meeting point and stops along. Server: a Supabase project (`supabase/`), see Rides setup below.
 
 Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/.../aap/RtxKnobAa.kt` (Android Auto), `app/.../settings/RtxKnobSetting.kt` (the switch). Rows in `docs/VENDOR_CHANGES.md`.
+
+### Riding extras (24 Dec 2026)
+
+- **Reliable rides.** Every trip point goes to a file on the phone first and is sent when there is signal. Reminders half an hour before a trip and when it goes live (Android checks the server from its start time; iPhone goes by the planned time). Solo rides record by themselves with the bike (Android) or by hand.
+- **On the bike.** Spoken alerts; Play/Pause then Next sends Regroup and Play/Pause then Previous sends Fuel stop, only while this phone shares a live trip (marker file `rtx_ride_chords`); touch lock in the switcher; nearest rider over CarPlay; full brightness by day; glove mode. Settings > Car > Riding.
+- **Group rides.** Lead and sweep with the gap, hazards for 12 hours, rain at arrival time (Open-Meteo, non-commercial use, credited), fuel stops from your own mileage, shared costs with UPI links, ride cards, delete my track. Tracks are deleted after a year.
+- **My bike.** Fuel, service, papers, parked spot and rides, on the phone and synced through `my_items` when signed in.
+- **Group voice (beta).** WebRTC between phones, up to six; Supabase passes only the offers. There is no relay (TURN) server, so some mobile networks will not connect. While in a call the RTX buttons keep their normal meaning.
+- **Updates.** The app checks this repository's releases. Build N is version 2.(N/100).(N%100); the APK must match `MotoPlay.apk.sha256` and the installed app's own signing key. If the key in the Actions cache is ever lost, updates are refused and the app must be reinstalled; keep a permanent key in the `MOTOPLAY_DEBUG_KEYSTORE_B64` secret to rule that out.
 
 ## Build
 

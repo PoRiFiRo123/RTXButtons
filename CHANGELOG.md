@@ -6,6 +6,11 @@ is what the in-app update popup shows.
 
 ## [Unreleased]
 
+- MotoPlay: nothing of a ride is lost without signal; reminders before a trip and when it starts; solo rides; My bike with fuel, real mileage, service, papers and the parked spot.
+- MotoPlay: spoken alerts, Regroup and Fuel stop from the RTX's buttons, touch lock, nearest rider over CarPlay, full brightness by day and glove mode.
+- MotoPlay: lead and sweep, road hazards, rain along the route, fuel stops, shared costs with UPI, ride cards and group voice (beta).
+- MotoPlay updates itself from its own releases, and invites are web links that chat apps can open.
+
 - MotoPlay: Rides. Sign in with Google; riding groups with invite codes, links and QR, owner/admin/rider roles; trips with a meeting point, stops, destination, RSVPs, start and end; past rides with distance, riding time, top speed and route; a live map of your riders with speeds, last seen, follow me, fit all, fell-behind warnings and Regroup / Fuel stop / I'm stopping messages; position sharing during trips or for 30 min to 2 h, with the screen off. During a live trip the switcher's Map tile opens the riders map and Home shows the trip.
 - MotoPlay: new look shared with the other apps: iOS colours, solid cards, a floating tab bar (Home, Rides, Settings), glass only on floating controls, and Settings › General › Accent colour.
 - MotoPlay for iPhone: a native app with Rides, built by CI as an .ipa.
