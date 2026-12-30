@@ -5,7 +5,7 @@ name: Build MotoPlay APK
 
 on:
   push:
-    # Feature branches build and test too; only main publishes a release.
+    # main publishes a release; feature branches publish a test version (a GitHub pre-release).
     branches: [main, 'motoplay-*']
   workflow_dispatch:
 
@@ -136,16 +136,6 @@ jobs:
           path: MotoPlay.apk
           retention-days: 14
 
-      - name: Publish release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          NOTES="MotoPlay: CarPlay for iPhone and Android Auto for Android phones, TVS RTX knob mode, Rides and Google Maps. MotoPlay.ipa (iPhone, Rides) is attached when the iPhone build finishes."
-          TAG="motoplay-build-${{ github.run_number }}"
-          gh release create "$TAG" MotoPlay.apk MotoPlay.apk.sha256 \
-            --title "MotoPlay (build ${{ github.run_number }})" --notes "$NOTES" --latest
-
   # MotoPlay for iPhone (apple/, SwiftUI): Rides with the same Supabase project. Unsigned archive,
   # ad-hoc signed .ipa (the Pi's sideloader re-signs it with a free Apple ID), unit tests and
   # simulator screenshots with demo data.
@@ -246,14 +236,6 @@ jobs:
             apple/shots
           retention-days: 14
           if-no-files-found: warn
-      - name: Publish the .ipa with the APK's release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="motoplay-build-${{ github.run_number }}"
-          for i in $(seq 1 60); do gh release view "$TAG" >/dev/null 2>&1 && break; sleep 30; done
-          gh release upload "$TAG" ../MotoPlay.ipa --clobber
 
   # CarLink's unit tests (the five suites dev.sh runs) and the resource-collision check.
   tests:
@@ -321,3 +303,38 @@ jobs:
           git commit -q -m "Gallery for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
 
+  # One release per build with both apps, only once they are built and the tests pass. main gives the
+  # normal release; a motoplay-* branch gives a pre-release, which the app offers only with
+  # "Get test versions" on. Notes: .github/release-notes.md.
+  release:
+    needs: [build, ios, tests]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/motoplay-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MotoPlay-apk
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+        run: |
+          cp .github/release-notes.md out/notes.md
+          cd out
+          # MotoPlay's updater checks this before installing.
+          sha256sum MotoPlay.apk > MotoPlay.apk.sha256
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            TITLE="MotoPlay (build $N)"; KIND=--latest
+          else
+            TITLE="MotoPlay (build $N, test version)"; KIND=--prerelease
+            printf '\nTest version: automatic tests pass, but it may not have been tried on real phones yet.\n' >> notes.md
+          fi
+          gh release create "motoplay-build-$N" MotoPlay.apk MotoPlay.apk.sha256 MotoPlay.ipa \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TITLE" --notes-file notes.md "$KIND"

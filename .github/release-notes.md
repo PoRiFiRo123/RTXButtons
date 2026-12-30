@@ -1,0 +1,11 @@
+**New since build 5**
+- Rides: groups, trips, live rider map and invites, with Google sign-in
+- Free OpenStreetMap map by default, no key needed
+- Spoken alerts, Regroup and Fuel stop from the RTX buttons, hazards, rain on the route
+- Shared costs with UPI, ride cards, group voice (beta)
+- My bike: fuel, service, papers, parked spot
+- New design, and MotoPlay for iPhone (Rides)
+
+**Install**
+- Android: download `MotoPlay.apk` and open it. If it refuses to update, uninstall the old MotoPlay first.
+- iPhone (iOS 18 or later): sideload `MotoPlay.ipa` with Sideloadly or AltStore.
