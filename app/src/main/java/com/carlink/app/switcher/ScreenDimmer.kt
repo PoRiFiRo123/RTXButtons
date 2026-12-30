@@ -33,7 +33,8 @@ object ScreenDimmer {
 
     private var view: View? = null
     private var watch: Job? = null
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // Lazy: reading [ALPHAS] must not need a main thread (plain unit tests have none).
+    private val scope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
     fun set(context: Context, newLevel: Int) {
         level = newLevel.coerceIn(0, ALPHAS.lastIndex)
