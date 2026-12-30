@@ -1,3 +1,7 @@
+**Newest changes**
+- Android maps work again (they stayed blank), and the dark map is easier to read
+- Android Auto on this phone: a Home button that shows the phone's own Android Auto, no second phone
+
 **New since build 5**
 - Rides: groups, trips, live rider map and invites, with Google sign-in
 - Free OpenStreetMap map by default, no key needed
