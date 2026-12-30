@@ -889,7 +889,7 @@ internal fun failureCopyRes(problem: LinkProblem?): Pair<Int, Int> = when (probl
 internal fun failureCopy(link: LinkState): Pair<String, String> {
     val (title, copyBody) = failureCopyRes(link.problem)
     // No restart helps where Android never gives Android Auto the car projection role.
-    if (link.problem == LinkProblem.HEAD_UNIT_SERVER_STUCK && link.phoneName == null && androidAutoLacksRole()) {
+    if (link.problem == LinkProblem.HEAD_UNIT_SERVER_STUCK && link.transport == null && androidAutoLacksRole()) {
         return stringResource(R.string.carlink_home_error_aa_role_title) to stringResource(R.string.carlink_home_error_aa_role_body)
     }
     // A screen with no Wi-Fi Direct (#11): the hotspot is the only wireless way, so don't offer Wi-Fi Direct.
