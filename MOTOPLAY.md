@@ -61,6 +61,10 @@ Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/..
 
 Everything the apps may do is enforced in the database (row level security and functions in `supabase/migrations/0001_rides.sql`); the public key in the apps grants nothing by itself.
 
+### Android Auto on this phone (experimental)
+
+Home > **Android Auto on this phone** runs the phone's own Android Auto inside MotoPlay, with no second phone. It needs Android Auto's head unit server: in Android Auto's settings tap Version 10 times, allow developer settings, then the menu > Start head unit server (again after every phone restart). Turn the button off in Settings > Connection. The button is missing where Android Auto isn't installed or can't run a car session. CarPlay has no such mode: Apple only lets an iPhone show CarPlay on another device, so CarPlay always needs an iPhone connected to this one.
+
 ### Map type
 
 Settings > Map type: the **free map** (default; OpenStreetMap data drawn by MapLibre from openfreemap.org, no key or account) or **Google Maps**, offered only when its key is in the build. The whole app uses one at a time: Google's terms don't let its map sit beside another. Live traffic is Google only; directions always open the Google Maps app. The credit line on the free map must stay.

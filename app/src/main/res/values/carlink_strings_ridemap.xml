@@ -31,4 +31,5 @@
     <string name="carlink_settings_map_traffic_detail">Colours the roads by how busy they are.</string>
     <string name="carlink_settings_map_bike_start">Open the map when the bike starts</string>
     <string name="carlink_settings_map_bike_start_detail">If no phone has connected 30 seconds after the bike turns on.</string>
+    <string name="carlink_map_failed">The map couldn\'t load. Check the internet, then tap here to try again.</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,10 +95,15 @@ internal fun FreeRidersMap(
     val images = remember { HashSet<String>() }
     val view = remember { mutableStateOf<MapView?>(null) }
 
-    LaunchedEffect(map, dark) {
+    var failed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(map, dark, attempt) {
         val ready = map ?: return@LaunchedEffect
         style = null
+        failed = false
         ready.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/" + if (dark) "dark" else "liberty")) { loaded ->
+            failed = false
             images.clear()
             addLayers(loaded)
             style = loaded
@@ -112,9 +119,13 @@ internal fun FreeRidersMap(
                 // A texture, so rounded corners clip it. Our own credit line replaces the logo and the (i).
                 val options = MapLibreMapOptions.createFromAttributes(ctx).textureMode(true).compassEnabled(false)
                     .logoEnabled(false).attributionEnabled(false)
+                    // Until the first frame: the map's own background, not MapLibre's cream.
+                    .foregroundLoadColor(if (dark) 0xFF0C0C0C.toInt() else 0xFFF8F4F0.toInt())
                     .camera(CameraPosition.Builder().target(target).zoom(if (start != null) 13.0 else 3.5).build())
                 MapView(ctx, options).apply {
                     onCreate(null)
+                    // The style could not be fetched (no signal the first time); lost tiles don't come here.
+                    addOnDidFailLoadingMapListener { failed = true }
                     getMapAsync { ready ->
                         ready.uiSettings.isRotateGesturesEnabled = false
                         ready.uiSettings.isTiltGesturesEnabled = false
@@ -139,6 +150,11 @@ internal fun FreeRidersMap(
                 style?.let { draw(it, images, pins, lines, dark, density) }
             },
         )
+        if (failed && style == null) {
+            Text(stringResource(R.string.carlink_map_failed), Modifier.align(Alignment.Center).padding(24.dp).clip(RoundedCornerShape(16.dp))
+                .background(if (dark) Color(0xFF1C1C1E) else Color.White).clickable { attempt++ }.padding(horizontal = 18.dp, vertical = 14.dp),
+                fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, color = if (dark) Color.White else Color.Black)
+        }
         val links = LocalUriHandler.current
         Text(stringResource(R.string.carlink_map_credit), Modifier.align(Alignment.BottomStart)
             .padding(start = 8.dp, bottom = insets.calculateBottomPadding() + 6.dp).clip(RoundedCornerShape(6.dp))
@@ -147,8 +163,11 @@ internal fun FreeRidersMap(
             fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1, color = if (dark) Color(0xFFD1D1D6) else Color(0xFF3A3A3C))
     }
 
-    DisposableEffect(lifecycle, view.value) {
-        val mapView = view.value ?: return@DisposableEffect onDispose { }
+    // Read here, not in the effect: the first effect runs after the factory has filled it, and the
+    // recomposition that follows would then dispose (destroy) a map that has only just been made.
+    val made = view.value
+    DisposableEffect(lifecycle, made) {
+        val mapView = made ?: return@DisposableEffect onDispose { }
         // Adding the observer replays the events up to the current state.
         val observer = LifecycleEventObserver { _, event ->
             when (event) {

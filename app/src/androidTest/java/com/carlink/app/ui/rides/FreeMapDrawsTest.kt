@@ -13,11 +13,11 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.carlink.app.ui.HomeActivity
+import com.carlink.app.ui.theme.CarLinkTheme
+import com.carlink.app.ui.theme.UiProfile
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.maplibre.android.MapLibre
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import java.io.File
 
@@ -28,21 +28,13 @@ class FreeMapDrawsTest {
 
     @Test fun ridersMapDark() = check("riders_dark") { showRiders(it, dark = true) }
     @Test fun ridersMapLight() = check("riders_light") { showRiders(it, dark = false) }
-    @Test fun plainTexture() = check("plain_texture") { plain(it, texture = true) }
-    @Test fun plainSurface() = check("plain_surface") { plain(it, texture = false) }
+    @Test fun mapScreen() = check("map_screen") { activity ->
+        activity.setContent { CarLinkTheme(UiProfile.HANDHELD) { com.carlink.app.ui.ridemap.RideMapScreen {} } }
+    }
 
     private fun showRiders(activity: HomeActivity, dark: Boolean) = activity.setContent {
         FreeRidersMap(Modifier.fillMaxSize(), listOf(MapPin("me", 12.9716, 77.5946, "Me", color = Color(0xFFFF9500), kind = PinKind.ME)),
             emptyList(), dark, RideMapCamera(), 12.9716 to 77.5946, androidx.compose.foundation.layout.PaddingValues(), {}, null, null)
-    }
-
-    private fun plain(activity: HomeActivity, texture: Boolean) {
-        MapLibre.getInstance(activity)
-        val view = MapView(activity, MapLibreMapOptions.createFromAttributes(activity).textureMode(texture))
-        view.onCreate(null)
-        activity.setContentView(view)
-        view.onStart(); view.onResume()
-        view.getMapAsync { it.setStyle("https://tiles.openfreemap.org/styles/liberty") }
     }
 
     private fun check(name: String, show: (HomeActivity) -> Unit) {

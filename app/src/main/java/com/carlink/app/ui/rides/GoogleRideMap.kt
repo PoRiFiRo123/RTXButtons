@@ -104,8 +104,9 @@ internal fun GoogleRidersMap(
             draw(ready, drawn, pins, lines, dark, density)
         },
     )
-    DisposableEffect(lifecycle, view.value) {
-        val mapView = view.value ?: return@DisposableEffect onDispose { }
+    val made = view.value // read here, not in the effect: see FreeRidersMap
+    DisposableEffect(lifecycle, made) {
+        val mapView = made ?: return@DisposableEffect onDispose { }
         // Adding the observer replays the events up to the current state.
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
