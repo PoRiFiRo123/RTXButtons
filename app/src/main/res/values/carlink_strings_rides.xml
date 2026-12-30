@@ -157,6 +157,10 @@
     <string name="carlink_rides_sharing_until">With %1$s until %2$s</string>
     <string name="carlink_rides_sharing_trip_short">During this trip</string>
     <string name="carlink_rides_until">Until %1$s</string>
+    <string name="carlink_rides_finding">Finding your position…</string>
+    <string name="carlink_rides_send_problem">Your position isn\'t going out: %1$s</string>
+    <string name="carlink_rides_poll_problem">Can\'t load riders: %1$s</string>
+    <string name="carlink_rides_offline_short">no connection</string>
     <string name="carlink_rides_stop_sharing">Stop sharing</string>
     <string name="carlink_rides_you_are_sharing">You are sharing</string>
     <string name="carlink_rides_not_sharing">You aren\'t sharing</string>

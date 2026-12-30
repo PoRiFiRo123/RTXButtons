@@ -32,7 +32,11 @@ struct LiveMapView: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(trip?.title ?? rides.group(groupId)?.name ?? "").font(.headline).lineLimit(1)
           let fresh = riders.filter { !$0.stale(now) }.count
-          Text((fresh == 1 ? "1 rider on the map" : "\(fresh) riders on the map") + gap(trip, riders)).font(.caption).foregroundStyle(Theme.text2)
+          if let problem = rides.pollProblem {
+            Text("Can't load riders: \(problem)").font(.caption).foregroundStyle(Theme.red).lineLimit(2)
+          } else {
+            Text((fresh == 1 ? "1 rider on the map" : "\(fresh) riders on the map") + gap(trip, riders)).font(.caption).foregroundStyle(Theme.text2)
+          }
         }
         .padding(.horizontal, 16).padding(.vertical, 8).glass(20)
         if let text = banner ?? behindText(behind, riders) {
@@ -145,8 +149,7 @@ struct LiveMapView: View {
       HStack {
         VStack(alignment: .leading, spacing: 2) {
           Text(mine != nil ? "You are sharing" : "You aren't sharing").font(.headline)
-          Text(mine == nil ? "Others can't see you on the map" : mine?.tripId != nil ? "During this trip"
-               : "Until \((mine?.until ?? .now).formatted(date: .omitted, time: .shortened))").font(.caption).foregroundStyle(Theme.text2)
+          Text(shareText(mine)).font(.caption).foregroundStyle(mine != nil && rides.sendProblem != nil ? Theme.red : Theme.text2)
         }
         Spacer()
         if mine != nil {
@@ -160,6 +163,17 @@ struct LiveMapView: View {
       }
     }
     .card(padding: 14)
+  }
+
+  private func shareText(_ mine: Sharing?) -> String {
+    guard let mine else { return "Others can't see you on the map" }
+    if let problem = rides.sendProblem { return "Your position isn't going out: \(problem)" }
+    if rides.sentAt == nil {
+      return rides.sharer.imprecise ? "Turn on Precise Location for MotoPlay in the iPhone's Settings"
+        : rides.sharer.allowed ? "Finding your position…" : "Allow location for MotoPlay in the iPhone's Settings"
+    }
+    if mine.tripId != nil { return "During this trip" }
+    return "Until \((mine.until ?? .now).formatted(date: .omitted, time: .shortened))"
   }
 
   private func quick(_ symbol: String, _ label: String, send: @escaping () async -> Bool) -> some View {

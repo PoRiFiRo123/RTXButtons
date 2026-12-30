@@ -98,6 +98,19 @@ def main():
         or next((k["api_key"] for k in keys if k.get("name") == "anon" and k.get("api_key")), None)
     if not key:
         sys.exit("No publishable or anon key found for the project.")
+    # The apps' own queries, without a rider: an empty list or "no permission" is fine, "unknown table or
+    # relationship" would leave every map empty.
+    for path in ("positions?select=*,profile:profiles(name)&limit=1", "alerts?select=*,profile:profiles(name)&limit=1",
+                 "hazards?select=*&limit=1"):
+        req = urllib.request.Request(f"https://{ref}.supabase.co/rest/v1/{path}", headers={"apikey": key, "User-Agent": "motoplay-ci"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                answer = f"HTTP {r.status}"
+        except urllib.error.HTTPError as e:
+            answer = f"HTTP {e.code} {e.read().decode()[:200]}"
+        print(f"{path.split('?')[0]}: {answer}")
+        if "PGRST" in answer:
+            print(f"::warning title=Rides query::{answer}")
     print("Database and sign-in are ready.")
     output(f"https://{ref}.supabase.co", key)
 

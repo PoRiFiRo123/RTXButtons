@@ -76,6 +76,7 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
     val trip = state.trip(tripId)?.takeIf { it.status == TripStatus.LIVE }
     val positions by Rides.positions.collectAsStateWithLifecycle()
     val sharing by Rides.sharing.collectAsStateWithLifecycle()
+    val link by Rides.link.collectAsStateWithLifecycle()
     val me = state.me?.id
     val myFix by rememberMyLocation()
     val camera = remember { RideMapCamera() }
@@ -163,8 +164,11 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
                         val sweep = riders.firstOrNull { it.userId == trip?.sweepId && !it.stale(now) }
                         val gap = if (lead != null && sweep != null) " · " + context.getString(R.string.carlink_roles_gap,
                             com.carlink.app.rides.shortDistance(Geo.km(lead.lat, lead.lng, sweep.lat, sweep.lng))) else ""
-                        Text(context.resources.getQuantityString(R.plurals.carlink_rides_on_map, fresh, fresh) + gap,
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        val problem = link.pollProblem
+                        Text(if (problem != null) stringResource(R.string.carlink_rides_poll_problem, problem)
+                            else context.resources.getQuantityString(R.plurals.carlink_rides_on_map, fresh, fresh) + gap,
+                            style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                            color = if (problem != null) CarLinkTokens.colors.red else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -225,10 +229,13 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
                                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(when {
                                 mine == null -> stringResource(R.string.carlink_rides_not_sharing_body)
+                                link.sendProblem != null -> stringResource(R.string.carlink_rides_send_problem, link.sendProblem ?: "")
+                                !link.sent -> stringResource(R.string.carlink_rides_finding)
                                 mine.tripId != null -> stringResource(R.string.carlink_rides_sharing_trip_short)
                                 else -> context.getString(R.string.carlink_rides_until,
                                     android.text.format.DateFormat.getTimeFormat(context).format(mine.until ?: 0L))
-                            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }, style = MaterialTheme.typography.bodySmall,
+                                color = if (mine != null && link.sendProblem != null) CarLinkTokens.colors.red else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Spacer(Modifier.width(12.dp))
                         if (mine != null) {

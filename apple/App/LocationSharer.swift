@@ -17,7 +17,9 @@ final class LocationSharer: NSObject, CLLocationManagerDelegate {
     super.init()
     manager.delegate = self
     manager.desiredAccuracy = kCLLocationAccuracyBest
-    manager.distanceFilter = 5
+    // Every fix, also standing still: with a distance filter a parked rider is never sent, so nobody
+    // sees them until they move (Rides sends at most one every 5 s).
+    manager.distanceFilter = kCLDistanceFilterNone
     manager.activityType = .automotiveNavigation
     manager.pausesLocationUpdatesAutomatically = false
   }
@@ -28,6 +30,15 @@ final class LocationSharer: NSObject, CLLocationManagerDelegate {
     case .authorizedAlways, .authorizedWhenInUse, .notDetermined: return true
     default: return false
     }
+  }
+
+  /// Precise Location is off for MotoPlay: iOS only gives a spot kilometres wide.
+  var imprecise: Bool { manager.accuracyAuthorization == .reducedAccuracy }
+
+  /// The newest fix again, when it is at most `age` seconds old.
+  func recent(_ age: TimeInterval) -> Fix? {
+    guard let l = lastLocation, Date.now.timeIntervalSince(l.timestamp) <= age else { return nil }
+    return fix(l)
   }
 
   func start(background: Bool) {
@@ -57,10 +68,14 @@ final class LocationSharer: NSObject, CLLocationManagerDelegate {
   }
 
   func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-    guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 200 else { return }
+    guard let l = locations.last, l.horizontalAccuracy >= 0, l.horizontalAccuracy < 500 else { return }
     lastLocation = l
-    onFix?(Fix(lat: l.coordinate.latitude, lng: l.coordinate.longitude, speed: l.speed >= 0 ? l.speed : nil,
-               heading: l.course >= 0 ? l.course : nil, accuracy: l.horizontalAccuracy, at: l.timestamp))
+    onFix?(fix(l))
+  }
+
+  private func fix(_ l: CLLocation) -> Fix {
+    Fix(lat: l.coordinate.latitude, lng: l.coordinate.longitude, speed: l.speed >= 0 ? l.speed : nil,
+        heading: l.course >= 0 ? l.course : nil, accuracy: l.horizontalAccuracy, at: l.timestamp)
   }
 
   func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

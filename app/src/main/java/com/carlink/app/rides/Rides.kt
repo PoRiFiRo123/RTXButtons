@@ -1,5 +1,6 @@
 package com.carlink.app.rides
 
+import com.carlink.app.R
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -71,6 +73,11 @@ object Rides {
 
     private val _sharing = MutableStateFlow<Sharing?>(null)
     val sharing: StateFlow<Sharing?> = _sharing.asStateFlow()
+
+    /** Whether this phone's position reaches the server, and the group's reach this phone (the live map says so). */
+    data class Link(val sent: Boolean = false, val sendProblem: String? = null, val pollProblem: String? = null)
+    private val _link = MutableStateFlow(Link())
+    val link: StateFlow<Link> = _link.asStateFlow()
 
     private val _hazards = MutableStateFlow<Map<String, List<Hazard>>>(emptyMap())
     /** Reported hazards per watched group. */
@@ -240,6 +247,7 @@ object Rides {
         return try {
             val list = api.select("positions?select=*,profile:profiles(name)&group_id=eq.$groupId").objects().map(Rows::position)
             _positions.value = _positions.value + (groupId to list)
+            _link.update { it.copy(pollProblem = null) }
             val since = lastAlertId[groupId]
             val query = if (since == null) "alerts?select=*,profile:profiles(name)&group_id=eq.$groupId&order=id.desc&limit=1"
                 else "alerts?select=*,profile:profiles(name)&group_id=eq.$groupId&id=gt.$since&order=id.asc"
@@ -254,8 +262,11 @@ object Rides {
             }
             if (System.currentTimeMillis() - (hazardsAt[groupId] ?: 0L) > 20_000) loadHazards(groupId)
             fresh
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "poll failed: ${e.message}")
+            _link.update { it.copy(pollProblem = problem(e)) }
             emptyList()
         }
     }
@@ -291,6 +302,7 @@ object Rides {
     fun startSharing(groupId: String, tripId: String?, until: Long?) {
         val sharing = Sharing(groupId, tripId, until)
         _sharing.value = sharing
+        _link.update { it.copy(sent = false, sendProblem = null) }
         // A group trip records its own track; a solo recording ends here.
         if (tripId != null) RideRecorder.stop(app)
         RidePrefs.updateChords(app)
@@ -339,7 +351,7 @@ object Rides {
     }
 
     /** Sends this phone's fix (from [ShareService]). Returns false when the server refused it. */
-    suspend fun sendPosition(share: Sharing, lat: Double, lng: Double, speed: Float?, heading: Float?, accuracy: Float?, track: Boolean): Boolean = try {
+    suspend fun sendPosition(share: Sharing, lat: Double, lng: Double, speed: Float?, heading: Float?, accuracy: Float?, track: Boolean): Boolean? = try {
         api.rpc("share_position", JSONObject()
             .put("p_group", share.groupId).put("p_lat", lat).put("p_lng", lng)
             .put("p_speed", speed?.toDouble() ?: JSONObject.NULL).put("p_heading", heading?.toDouble() ?: JSONObject.NULL)
@@ -347,13 +359,18 @@ object Rides {
             .put("p_trip", share.tripId ?: JSONObject.NULL)
             .put("p_until", share.until?.let { Time.format(it) } ?: JSONObject.NULL)
             .put("p_track", track))
+        _link.update { it.copy(sent = true, sendProblem = null) }
         true
-    } catch (e: RidesError) {
-        Log.w(TAG, "share refused: ${e.message}")
-        e.status == 0 || e.status >= 500
-    } catch (e: Exception) {
-        true // offline: keep trying
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) { // offline or the server is down: keep trying; refused: stop
+        Log.w(TAG, "position not sent: ${e.message}")
+        _link.update { it.copy(sendProblem = problem(e)) }
+        if (e is RidesError && e.status in 400..499) null else false
     }
+
+    private fun problem(e: Exception): String =
+        (e as? RidesError)?.takeIf { it.status > 0 }?.message ?: app.getString(R.string.carlink_rides_offline_short)
 
     /** Is the trip being shared still live? (ShareService, every minute.) */
     suspend fun tripStillLive(tripId: String): Boolean = try {

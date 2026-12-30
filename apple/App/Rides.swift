@@ -22,6 +22,11 @@ final class Rides {
   private(set) var loading = false
   private(set) var loadedOnce = false
   private(set) var sharing: Sharing?
+  /// When the server last took this phone's position (this share); nil: not yet.
+  private(set) var sentAt: Date?
+  /// Why positions don't go out or come in, for the live map; nil while they do.
+  private(set) var sendProblem: String?
+  private(set) var pollProblem: String?
   /// The newest alert from another rider (the live map shows it as a banner).
   private(set) var lastAlert: RideAlert?
   /// Reported hazards per watched group.
@@ -48,6 +53,7 @@ final class Rides {
   @ObservationIgnored private let track = OfflineTrack()
   @ObservationIgnored private var flushing = false
   @ObservationIgnored private var lastPoint = Date.distantPast
+  @ObservationIgnored private var lastSpot: (trip: String, lat: Double, lng: Double)?
   @ObservationIgnored private var hazardsAt: [String: Date] = [:]
   @ObservationIgnored private var hazardsTold: Set<Int> = []
   @ObservationIgnored private var rainChecked = Date.distantPast
@@ -278,6 +284,7 @@ final class Rides {
     guard signedIn else { return }
     do {
       positions[groupId] = try await select("positions?select=*,profile:profiles(name)&group_id=eq.\(groupId)").compactMap(Rows.position)
+      pollProblem = nil
       let since = lastAlertId[groupId]
       let rows = try await select(since == nil
         ? "alerts?select=*,profile:profiles(name)&group_id=eq.\(groupId)&order=id.desc&limit=1"
@@ -300,7 +307,8 @@ final class Rides {
       }
       if Date.now.timeIntervalSince(hazardsAt[groupId] ?? .distantPast) > 20 { try await loadHazards(groupId) }
       if sharing?.groupId == groupId { tellAhead(groupId) }
-    } catch {}
+    } catch is CancellationError {
+    } catch { pollProblem = (error as? Failure)?.message ?? "No connection" }
   }
 
   private func loadHazards(_ groupId: String) async throws {
@@ -358,7 +366,10 @@ final class Rides {
     if trip != nil { RideRecorder.shared.stop() }
     sharing = Sharing(groupId: group, tripId: trip, until: until)
     UserDefaults.standard.set(try? JSONEncoder().encode(sharing), forKey: "rides.sharing")
+    sentAt = nil; sendProblem = nil; lastSent = .distantPast
     sharer.start(background: true)
+    // iOS gives no new fix for a phone that already has one: send where it is now.
+    if let here = sharer.recent(60) { Task { await send(here) } }
     UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
   }
 
@@ -376,8 +387,11 @@ final class Rides {
   /// A new fix from the sharer: send it at most every 5 s; check alerts and the trip now and then.
   private func send(_ fix: LocationSharer.Fix) async {
     // Every few seconds of a trip go to the phone's own file first (flushTrack sends them).
-    if let t = sharing?.tripId, fix.accuracy <= 50, fix.at.timeIntervalSince(lastPoint) >= 4 {
+    if let t = sharing?.tripId, fix.accuracy <= 50, fix.at.timeIntervalSince(lastPoint) >= 4,
+       // Standing still adds nothing: GPS wobble would count as distance.
+       lastSpot.map({ $0.trip != t || Geo.km($0.lat, $0.lng, fix.lat, fix.lng) >= 0.005 }) ?? true {
       lastPoint = fix.at
+      lastSpot = (t, fix.lat, fix.lng)
       track.add(OfflineTrack.Point(t: t, a: fix.lat, o: fix.lng, s: fix.speed, at: fix.at))
     }
     guard let s = sharing, Date.now.timeIntervalSince(lastSent) >= 5 else { return }
@@ -387,9 +401,9 @@ final class Rides {
                       "p_speed": nul(fix.speed), "p_heading": nul(fix.heading),
                       "p_accuracy": fix.accuracy, "p_trip": nul(s.tripId)]
     args["p_until"] = nul(s.until.map { Time.format($0) })
-    do { try await rpc("share_position", args) }
-    catch let e as Failure where e.status >= 400 && e.status < 500 { stopSharing(); return }
-    catch {}
+    do { try await rpc("share_position", args); sentAt = .now; sendProblem = nil }
+    catch let e as Failure where e.status >= 400 && e.status < 500 { report(e); stopSharing(); return }
+    catch { sendProblem = (error as? Failure)?.message ?? "No connection" }
     ticks += 1
     if ticks % 3 == 0 { await flushTrack(); if watched[s.groupId] == nil { await poll(s.groupId) } }
     if ticks % 12 == 0, let t = s.tripId {

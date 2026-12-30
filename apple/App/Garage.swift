@@ -173,7 +173,8 @@ struct LogItem: Identifiable {
     if let last = points.last {
       let d = Geo.km(last.0, last.1, f.lat, f.lng), hours = f.at.timeIntervalSince(last.2) / 3600
       // Every 3 s is plenty, and a jump faster than any bike is a bad fix.
-      if hours < 3.0 / 3600 || d / hours > 250 { return }
+      // Under 5 m is GPS wobble of a parked bike.
+      if hours < 3.0 / 3600 || d / hours > 250 || d < 0.005 { return }
       km = sum + d
     }
     points.append((f.lat, f.lng, f.at))

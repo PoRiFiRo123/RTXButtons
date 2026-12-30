@@ -46,6 +46,7 @@ class ShareService : Service(), LocationListener {
     private val behindNotified = mutableMapOf<String, Long>()
     private val hazardsTold = mutableSetOf<Long>()
     private var lastRecorded = 0L
+    private var recorded: Location? = null
     private var rainChecked = 0L
     private var rainTold = 0L
 
@@ -76,9 +77,13 @@ class ShareService : Service(), LocationListener {
     private fun startLocation() {
         val manager = getSystemService(LOCATION_SERVICE) as? LocationManager ?: return
         manager.removeUpdates(this)
-        runCatching { manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 5f, this, Looper.getMainLooper()) }
-        runCatching { manager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 10_000L, 20f, this, Looper.getMainLooper()) }
-        last = runCatching { manager.getLastKnownLocation(LocationManager.GPS_PROVIDER) }.getOrNull()
+        // No minimum distance: with one a parked rider is never sent, and nobody sees them until they move.
+        runCatching { manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2_000L, 0f, this, Looper.getMainLooper()) }
+        runCatching { manager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 10_000L, 0f, this, Looper.getMainLooper()) }
+        // Where the phone is now, not where it last had GPS: that can be days old.
+        last = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .mapNotNull { p -> runCatching { manager.getLastKnownLocation(p) }.getOrNull() }
+            .filter { System.currentTimeMillis() - it.time < 60_000 }.minByOrNull { if (it.hasAccuracy()) it.accuracy else 1_000f }
     }
 
     override fun onLocationChanged(location: Location) {
@@ -90,8 +95,10 @@ class ShareService : Service(), LocationListener {
         val trip = share?.tripId
         // Every GPS point of a trip goes to the phone's own file first (Rides.flushTrack sends them).
         if (trip != null && location.provider == LocationManager.GPS_PROVIDER && location.time - lastRecorded >= 4_000 &&
-            (!location.hasAccuracy() || location.accuracy <= 50)) {
+            (!location.hasAccuracy() || location.accuracy <= 50) && (recorded?.distanceTo(location) ?: 5f) >= 5f) {
+            // Standing still adds nothing: GPS wobble would count as distance.
             lastRecorded = location.time
+            recorded = location
             runCatching { Rides.recordPoint(trip, location.latitude, location.longitude, if (location.hasSpeed()) location.speed else null, location.time) }
         }
     }
@@ -112,8 +119,8 @@ class ShareService : Service(), LocationListener {
                 val ok = Rides.sendPosition(current, fix.latitude, fix.longitude,
                     if (fix.hasSpeed()) fix.speed else null, if (fix.hasBearing()) fix.bearing else null,
                     if (fix.hasAccuracy()) fix.accuracy else null, track = false)
-                if (!ok) { Rides.stopSharing(); break }
-                lastSent = fix.time
+                if (ok == null) { Rides.stopSharing(); break }
+                if (ok) lastSent = fix.time
             }
             if (tick % 3 == 0) { watchGroup(current); scope.launch { Rides.flushTrack() } }
             if (tick % 12 == 11 && current.tripId != null && !Rides.tripStillLive(current.tripId)) {
