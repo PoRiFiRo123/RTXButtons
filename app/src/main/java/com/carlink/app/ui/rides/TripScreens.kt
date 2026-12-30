@@ -386,7 +386,7 @@ internal fun PlacePicker(initial: Place?, onDone: (Place?) -> Unit) {
                         BigButton(stringResource(R.string.carlink_rides_use_this_place), {
                             val c = camera.centre()
                             onDone(Place(name.trim(), c?.first, c?.second))
-                        }, Modifier.weight(1.4f), enabled = com.carlink.app.BuildConfig.GOOGLE_MAPS || name.isNotBlank())
+                        }, Modifier.weight(1.4f))
                     }
                 }
             }

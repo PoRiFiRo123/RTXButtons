@@ -61,7 +61,11 @@ Code: `vendor/diplay/common/.../RtxKnobMode.kt` (CarPlay), `vendor/diauto/app/..
 
 Everything the apps may do is enforced in the database (row level security and functions in `supabase/migrations/0001_rides.sql`); the public key in the apps grants nothing by itself.
 
-### Google Maps setup (once)
+### Map type
+
+Settings > Map type: the **free map** (default; OpenStreetMap data drawn by MapLibre from openfreemap.org, no key or account) or **Google Maps**, offered only when its key is in the build. The whole app uses one at a time: Google's terms don't let its map sit beside another. Live traffic is Google only; directions always open the Google Maps app. The credit line on the free map must stay.
+
+### Google Maps setup (once, optional)
 
 1. In Google Cloud (the project with the sign-in client is fine), link a billing account and enable **Maps SDK for Android** and **Maps SDK for iOS**.
 2. Create two API keys. Restrict one to Maps SDK for Android, and to the app: package `com.nishit.motoplay` with the SHA-1 the build prints in "Build MotoPlay debug APK". Restrict the other to Maps SDK for iOS only: the sideloader may change the iPhone app's bundle ID, so a bundle restriction could blank the map.

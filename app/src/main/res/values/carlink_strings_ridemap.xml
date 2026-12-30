@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MotoPlay: the Map (Google Maps). -->
+<!-- MotoPlay: the Map. -->
 <resources>
     <string name="carlink_map">Map</string>
     <string name="carlink_map_open">Open the map</string>
@@ -9,12 +9,19 @@
     <string name="carlink_map_traffic">Live traffic</string>
     <string name="carlink_map_navigate">Navigate in Google Maps</string>
     <string name="carlink_map_navigate_route">Ride this route in Google Maps</string>
-    <string name="carlink_map_no_key">Google Maps isn\'t set up in this build. Add the GOOGLE_MAPS_ANDROID_KEY secret on GitHub and build again.</string>
+    <string name="carlink_map_credit">© OpenStreetMap · OpenMapTiles · OpenFreeMap</string>
 
     <!-- Settings → Car → Map -->
     <string name="carlink_settings_group_map">Map</string>
+    <string name="carlink_settings_map_type">Map type</string>
+    <string name="carlink_settings_map_type_detail">Used on every map in MotoPlay. Directions always open the Google Maps app.</string>
+    <string name="carlink_settings_map_type_no_google">Google Maps becomes a choice once its key is in the build.</string>
+    <string name="carlink_settings_map_free">Free map</string>
+    <string name="carlink_settings_map_free_caption">OpenStreetMap, no account needed</string>
+    <string name="carlink_settings_map_google">Google Maps</string>
+    <string name="carlink_settings_map_google_caption">Live traffic and more places</string>
     <string name="carlink_settings_map_theme">Map theme</string>
-    <string name="carlink_settings_map_theme_detail">Dark or light Google map. Auto follows MotoPlay\'s theme.</string>
+    <string name="carlink_settings_map_theme_detail">Dark or light map. Auto follows MotoPlay\'s theme.</string>
     <string name="carlink_settings_map_theme_auto">Auto</string>
     <string name="carlink_settings_map_theme_auto_caption">Follows MotoPlay\'s theme</string>
     <string name="carlink_settings_map_theme_dark">Dark</string>

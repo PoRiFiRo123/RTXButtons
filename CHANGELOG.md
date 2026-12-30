@@ -6,6 +6,7 @@ is what the in-app update popup shows.
 
 ## [Unreleased]
 
+- MotoPlay: a free map (OpenStreetMap) on every map, no key needed; Google Maps is a choice in Settings when its key is in the build.
 - MotoPlay: nothing of a ride is lost without signal; reminders before a trip and when it starts; solo rides; My bike with fuel, real mileage, service, papers and the parked spot.
 - MotoPlay: spoken alerts, Regroup and Fuel stop from the RTX's buttons, touch lock, nearest rider over CarPlay, full brightness by day and glove mode.
 - MotoPlay: lead and sweep, road hazards, rain along the route, fuel stops, shared costs with UPI, ride cards and group voice (beta).

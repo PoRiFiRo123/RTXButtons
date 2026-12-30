@@ -250,6 +250,8 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     // MotoPlay: Google Maps (the riders map, trips, the place picker and the Map screen).
     implementation("com.google.android.gms:play-services-maps:20.1.0")
+    // The free map (ui/rides/FreeRideMap.kt). OpenGL, not the default Vulkan: old phones on the handlebar.
+    implementation("org.maplibre.gl:android-sdk-opengl:13.9.0")
     // MotoPlay group voice (rides/VoiceCall.kt).
     implementation("io.github.webrtc-sdk:android:137.7151.04")
 

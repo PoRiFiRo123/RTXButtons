@@ -18,6 +18,10 @@ packages:
   GoogleMapsSDK:
     url: https://github.com/googlemaps/ios-maps-sdk
     exactVersion: 11.4.0
+  # The free map (App/FreeMapView.swift).
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.2.0
   # Group voice (App/VoiceCall.swift).
   WebRTC:
     url: https://github.com/stasel/WebRTC
@@ -30,6 +34,8 @@ targets:
     dependencies:
       - package: GoogleMapsSDK
         product: GoogleMaps
+      - package: MapLibre
+        product: MapLibre
       - package: WebRTC
         product: WebRTC
     info:

@@ -7,6 +7,7 @@ struct SettingsView: View {
   @AppStorage("motoplay.theme") private var theme = "system"
   @AppStorage("motoplay.accent") private var accent = "orange"
   @AppStorage("motoplay.accentCustom") private var accentCustom = "#FF9F0A"
+  @AppStorage(MapChoice.key) private var googleMap = false
   @AppStorage("motoplay.spoken") private var spoken = true
   @State private var custom = Color.orange
 
@@ -34,6 +35,14 @@ struct SettingsView: View {
               }
           }
           .padding(.vertical, 4)
+        }
+        Section {
+          if GoogleMapsKit.configured {
+            Picker("Map type", selection: $googleMap) { Text("Free map").tag(false); Text("Google Maps").tag(true) }
+          } else { LabeledContent("Map type", value: "Free map") }
+        } header: { Text("Map") } footer: {
+          Text(GoogleMapsKit.configured ? "The free map is OpenStreetMap. Google Maps adds live traffic and more places. Directions always open Google Maps."
+               : "OpenStreetMap, no account needed. Google Maps becomes a choice once its key is in the build.")
         }
         Section { Toggle("Spoken alerts", isOn: $spoken) } header: { Text("Riding") } footer: { Text("Says regroup, fuel stop, hazards and rain in your helmet during a trip.") }
         if rides.signedIn {

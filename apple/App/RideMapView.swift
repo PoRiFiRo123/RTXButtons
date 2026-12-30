@@ -25,33 +25,47 @@ enum GoogleMapsKit {
   @discardableResult static func start() -> Bool { started }
 }
 
-/// Moves the camera from outside (Follow me, Fit all, the place picker).
-@MainActor final class MapCamera {
-  weak var map: GMSMapView?
-  /// `span` is roughly how many metres of the map to show across.
-  func center(_ lat: Double, _ lng: Double, span: Double? = nil) {
-    guard let map else { return }
-    let c = CLLocationCoordinate2D(latitude: lat, longitude: lng)
-    guard let span else { map.animate(toLocation: c); return }
-    let zoom = GMSCameraPosition.zoom(at: c, forMeters: span, perPoints: max(map.bounds.width, 200))
-    map.animate(to: GMSCameraPosition(target: c, zoom: zoom))
-  }
-  func fit(_ points: [(Double, Double)]) {
-    guard let map, !points.isEmpty else { return }
-    if points.count == 1 { center(points[0].0, points[0].1, span: 2500); return }
-    var bounds = GMSCoordinateBounds()
-    for p in points {
-      // About 250 m around every point, so riders standing together don't zoom in to one house.
-      bounds = bounds.includingCoordinate(CLLocationCoordinate2D(latitude: p.0 - 0.0025, longitude: p.1 - 0.0025))
-        .includingCoordinate(CLLocationCoordinate2D(latitude: p.0 + 0.0025, longitude: p.1 + 0.0025))
-    }
-    map.animate(with: GMSCameraUpdate.fit(bounds, withPadding: 40))
-  }
-  var centre: CLLocationCoordinate2D? { map?.camera.target }
+/// What a map can do for `MapCamera`; each map brings its own.
+@MainActor protocol MapMover: AnyObject {
+  func center(_ c: CLLocationCoordinate2D, span: Double?)
+  func fit(south: Double, west: Double, north: Double, east: Double)
+  var centre: CLLocationCoordinate2D { get }
 }
 
-/// Google Maps with the riders, places and tracks on it, the same map as Android. `insets` keeps
-/// Google's logo and the camera clear of panels over the map (Google wants its logo visible).
+/// Moves the camera from outside (Follow me, Fit all, the place picker).
+@MainActor final class MapCamera {
+  weak var map: (any MapMover)?
+  /// `span` is roughly how many metres of the map to show across.
+  func center(_ lat: Double, _ lng: Double, span: Double? = nil) { map?.center(CLLocationCoordinate2D(latitude: lat, longitude: lng), span: span) }
+  func fit(_ points: [(Double, Double)]) {
+    guard let first = points.first else { return }
+    if points.count == 1 { center(first.0, first.1, span: 2500); return }
+    // About 250 m around every point, so riders standing together don't zoom in to one house.
+    let lats = points.map(\.0), lngs = points.map(\.1)
+    map?.fit(south: lats.min()! - 0.0025, west: lngs.min()! - 0.0025, north: lats.max()! + 0.0025, east: lngs.max()! + 0.0025)
+  }
+  var centre: CLLocationCoordinate2D? { map?.centre }
+}
+
+extension GMSMapView: MapMover {
+  func center(_ c: CLLocationCoordinate2D, span: Double?) {
+    guard let span else { animate(toLocation: c); return }
+    animate(to: GMSCameraPosition(target: c, zoom: GMSCameraPosition.zoom(at: c, forMeters: span, perPoints: max(bounds.width, 200))))
+  }
+  func fit(south: Double, west: Double, north: Double, east: Double) {
+    let b = GMSCoordinateBounds(coordinate: CLLocationCoordinate2D(latitude: south, longitude: west), coordinate: CLLocationCoordinate2D(latitude: north, longitude: east))
+    animate(with: GMSCameraUpdate.fit(b, withPadding: 40))
+  }
+  var centre: CLLocationCoordinate2D { camera.target }
+}
+
+/// Settings > Map type: the free map unless Google Maps was picked and its key is in the build.
+enum MapChoice {
+  static let key = "motoplay.googleMap"
+}
+
+/// The map with the riders, places and tracks on it: the free map (OpenFreeMap) or Google Maps, one for
+/// the whole app, as on Android. `insets` keeps the credits and the camera clear of panels over the map.
 struct RideMapView: View {
   var pins: [MapPin]
   var lines: [MapLine] = []
@@ -59,14 +73,14 @@ struct RideMapView: View {
   var showsMe = true
   var insets = UIEdgeInsets.zero
   var onUserPan: () -> Void = {}
+  @AppStorage(MapChoice.key) private var google = false
 
   var body: some View {
-    if GoogleMapsKit.start() {
+    if google && GoogleMapsKit.start() {
       GoogleMapView(pins: pins, lines: lines, camera: camera, showsMe: showsMe, insets: insets, onUserPan: onUserPan)
     } else {
-      Text("Google Maps isn't set up in this build. Add the GOOGLE_MAPS_IOS_KEY secret on GitHub and build again.")
-        .font(.subheadline).foregroundStyle(Theme.text2).multilineTextAlignment(.center).padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.fill)
+      FreeMapView(pins: pins, lines: lines, camera: camera, showsMe: showsMe, insets: insets, onUserPan: onUserPan)
+        .overlay(alignment: .bottomLeading) { MapCredit().padding(.leading, 8).padding(.bottom, insets.bottom + 6) }
     }
   }
 }

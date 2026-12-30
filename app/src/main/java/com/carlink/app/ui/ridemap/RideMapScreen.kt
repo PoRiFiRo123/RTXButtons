@@ -61,7 +61,7 @@ import com.carlink.app.ui.theme.CarLinkTokens
 import com.carlink.app.ui.theme.UiProfile
 
 /**
- * MotoPlay's Map: Google Maps with live traffic and this phone's position. Search, or press and
+ * MotoPlay's Map: the free map, or Google Maps with live traffic, and this phone's position. Search, or press and
  * hold a spot, and the Google Maps app gives the turn-by-turn (two-wheeler).
  */
 @Composable
@@ -137,7 +137,7 @@ fun RideMapScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Column(Modifier.align(Alignment.End), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RoundMapButton(R.drawable.carlink_ic_traffic, stringResource(R.string.carlink_map_traffic), traffic) {
+                if (RideMapPrefs.google(context)) RoundMapButton(R.drawable.carlink_ic_traffic, stringResource(R.string.carlink_map_traffic), traffic) {
                     traffic = !traffic; RideMapPrefs.setTraffic(context, traffic)
                 }
                 RoundMapButton(R.drawable.carlink_ic_my_location, stringResource(R.string.carlink_map_recenter), follow) {
@@ -151,7 +151,7 @@ fun RideMapScreen(onBack: () -> Unit) {
                 BigButton(stringResource(R.string.carlink_map_navigate), { GoogleMapsApp.navigate(context, Place("", lat, lng)) },
                     Modifier.widthIn(max = 640.dp).align(Alignment.CenterHorizontally), icon = R.drawable.carlink_ic_navigation)
             }
-            // Google's logo stays free underneath.
+            // The map's credits stay free underneath.
             Spacer(Modifier.padding(top = 28.dp))
         }
     }

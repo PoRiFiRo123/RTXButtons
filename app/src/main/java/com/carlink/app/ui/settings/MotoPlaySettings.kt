@@ -130,22 +130,37 @@ internal fun MotoPlayMapGroup() {
             stringResource(R.string.carlink_settings_map_theme_light_caption)),
     )
 
+    val google = RideMapPrefs.google(context)
+    var pickingType by remember { mutableStateOf(false) }
+    val types = listOf(
+        Preset(false, stringResource(R.string.carlink_settings_map_free), stringResource(R.string.carlink_settings_map_free_caption)),
+        Preset(true, stringResource(R.string.carlink_settings_map_google), stringResource(R.string.carlink_settings_map_google_caption)),
+    ).filter { !it.value || RideMapPrefs.googleAvailable }
+
     GlassGroup(header = { GroupHeader(stringResource(R.string.carlink_settings_group_map)) }) {
+        ChoiceRow(stringResource(R.string.carlink_settings_map_type), types.first { it.value == google }.title, { pickingType = true },
+            description = stringResource(if (RideMapPrefs.googleAvailable) R.string.carlink_settings_map_type_detail
+                else R.string.carlink_settings_map_type_no_google),
+            icon = R.drawable.carlink_ic_map)
+        GroupDivider()
         ChoiceRow(stringResource(R.string.carlink_settings_map_theme), themes.first { it.value == theme }.title, { picking = true },
-            description = stringResource(if (com.carlink.app.BuildConfig.GOOGLE_MAPS) R.string.carlink_settings_map_theme_detail
-                else R.string.carlink_map_no_key),
+            description = stringResource(R.string.carlink_settings_map_theme_detail),
             icon = R.drawable.carlink_ic_dark_mode)
         GroupDivider()
-        SwitchRow(stringResource(R.string.carlink_map_traffic), traffic,
+        if (google) SwitchRow(stringResource(R.string.carlink_map_traffic), traffic,
             { on -> traffic = on; RideMapPrefs.setTraffic(context, on) },
             description = stringResource(R.string.carlink_settings_map_traffic_detail), icon = R.drawable.carlink_ic_traffic)
-        GroupDivider()
+        if (google) GroupDivider()
         SwitchRow(stringResource(R.string.carlink_settings_map_bike_start), bikeStart,
             { on -> bikeStart = on; RideMapPrefs.setOpenOnBikeStart(context, on) },
             description = stringResource(R.string.carlink_settings_map_bike_start_detail),
             icon = R.drawable.carlink_ic_power_settings_new)
     }
 
+    if (pickingType) ChoiceSheet(stringResource(R.string.carlink_settings_map_type),
+        stringResource(if (RideMapPrefs.googleAvailable) R.string.carlink_settings_map_type_detail else R.string.carlink_settings_map_type_no_google),
+        nextConnection = false, options = types, selected = google,
+        onSelect = { RideMapPrefs.setGoogle(context, it); pickingType = false }, onDismiss = { pickingType = false })
     if (picking) ChoiceSheet(stringResource(R.string.carlink_settings_map_theme),
         stringResource(R.string.carlink_settings_map_theme_detail), nextConnection = false, options = themes,
         selected = theme, onSelect = { theme = it; RideMapPrefs.setTheme(context, it); picking = false },
