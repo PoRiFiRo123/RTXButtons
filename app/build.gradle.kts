@@ -256,6 +256,11 @@ dependencies {
     implementation("io.github.webrtc-sdk:android:137.7151.04")
 
     testImplementation(libs.junit)
+    // The free map on an emulator (androidTest, .github/workflows/map-check.yml).
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:core:1.7.0")
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

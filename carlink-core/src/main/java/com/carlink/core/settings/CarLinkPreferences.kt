@@ -41,9 +41,9 @@ class CarLinkPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_AUTO_CAR_HOTSPOT, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_CAR_HOTSPOT, value).apply()
 
-    /** "Android Auto on this screen (experimental)" (Settings › Connection, advanced): Home offers DiAuto's Self Mode. */
+    /** "Android Auto on this phone" (Settings › Connection; on by default in MotoPlay): Home offers DiAuto's Self Mode. */
     var androidAutoOnScreen: Boolean
-        get() = prefs.getBoolean(KEY_AA_ON_SCREEN, false)
+        get() = prefs.getBoolean(KEY_AA_ON_SCREEN, true)
         set(value) = prefs.edit().putBoolean(KEY_AA_ON_SCREEN, value).apply()
 
     // On by default (2026-11-04): a stereo with an external module connects wirelessly through it
