@@ -44,6 +44,8 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.BackgroundLayer
+import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
@@ -105,6 +107,7 @@ internal fun FreeRidersMap(
         ready.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/" + if (dark) "dark" else "liberty")) { loaded ->
             failed = false
             images.clear()
+            if (dark) brighten(loaded)
             addLayers(loaded)
             style = loaded
         }
@@ -120,7 +123,7 @@ internal fun FreeRidersMap(
                 val options = MapLibreMapOptions.createFromAttributes(ctx).textureMode(true).compassEnabled(false)
                     .logoEnabled(false).attributionEnabled(false)
                     // Until the first frame: the map's own background, not MapLibre's cream.
-                    .foregroundLoadColor(if (dark) 0xFF0C0C0C.toInt() else 0xFFF8F4F0.toInt())
+                    .foregroundLoadColor(if (dark) 0xFF1C1C1E.toInt() else 0xFFF8F4F0.toInt())
                     .camera(CameraPosition.Builder().target(target).zoom(if (start != null) 13.0 else 3.5).build())
                 MapView(ctx, options).apply {
                     onCreate(null)
@@ -186,6 +189,41 @@ internal fun FreeRidersMap(
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
             mapView.onDestroy()
         }
+    }
+}
+
+/**
+ * OpenFreeMap's dark style is near black on black: unreadable on a handlebar. Same map, lighter roads and
+ * names. The iPhone's copy is FreeMapView.swift; ids it doesn't know keep the style's own colours.
+ */
+private fun brighten(style: Style) = style.layers.forEach { layer ->
+    val id = layer.id
+    when (layer) {
+        is BackgroundLayer -> layer.setProperties(PropertyFactory.backgroundColor("#1C1C1E"))
+        is FillLayer -> when {
+            id == "water" -> "#17293B"
+            id == "building" -> "#28282B"
+            id == "landcover_wood" || id == "landuse_park" -> "#1E2A21"
+            id == "road_area_pier" -> "#1C1C1E"
+            id.startsWith("land") -> "#202022"
+            else -> null
+        }?.let { layer.setProperties(PropertyFactory.fillColor(it)) }
+        is LineLayer -> when {
+            id == "waterway" -> "#17293B"
+            id.endsWith("_casing") -> "#2A2A2D"
+            id.startsWith("highway_motorway") -> "#8A6D3B"
+            id.startsWith("highway_major") -> "#606066"
+            id == "highway_minor" -> "#434347"
+            id == "highway_path" -> "#38383B"
+            else -> null
+        }?.let { layer.setProperties(PropertyFactory.lineColor(it)) }
+        is SymbolLayer -> when {
+            id == "water_name" -> "#7FA6C9"
+            id.startsWith("highway_name") -> "#C7C7CC"
+            id.startsWith("place_") -> "#E5E5EA"
+            else -> null
+        }?.let { layer.setProperties(PropertyFactory.textColor(it), PropertyFactory.textHaloColor("#1C1C1E"), PropertyFactory.textHaloWidth(1.2f)) }
+        else -> Unit
     }
 }
 

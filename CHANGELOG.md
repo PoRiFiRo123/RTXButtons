@@ -6,7 +6,7 @@ is what the in-app update popup shows.
 
 ## [Unreleased]
 
-- MotoPlay: the maps on Android draw again (they stayed blank); a map that can't load says so, and a tap tries again.
+- MotoPlay: the maps on Android draw again (they stayed blank); a map that can't load says so, and a tap tries again. The dark map has lighter roads and names.
 - MotoPlay: Android Auto on this phone, a Home button that shows the phone's own Android Auto with no second phone. No longer hidden in the advanced settings.
 - MotoPlay: a free map (OpenStreetMap) on every map, no key needed; Google Maps is a choice in Settings when its key is in the build.
 - MotoPlay: nothing of a ride is lost without signal; reminders before a trip and when it starts; solo rides; My bike with fuel, real mileage, service, papers and the parked spot.

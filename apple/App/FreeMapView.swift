@@ -84,9 +84,46 @@ struct FreeMapView: UIViewRepresentable {
     var onUserPan: () -> Void = {}
     private var images: Set<String> = []
 
+    /// OpenFreeMap's dark style is near black on black. Same map, lighter roads and names (Android: FreeRideMap.kt).
+    private static func brighten(_ style: MLNStyle) {
+      func paint(_ hex: UInt32) -> NSExpression {
+        NSExpression(forConstantValue: UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                                               blue: CGFloat(hex & 0xFF) / 255, alpha: 1))
+      }
+      for layer in style.layers {
+        let id = layer.identifier
+        if let background = layer as? MLNBackgroundStyleLayer {
+          background.backgroundColor = paint(0x1C1C1E)
+        } else if let fill = layer as? MLNFillStyleLayer {
+          if id == "water" { fill.fillColor = paint(0x17293B) }
+          else if id == "building" { fill.fillColor = paint(0x28282B) }
+          else if id == "landcover_wood" || id == "landuse_park" { fill.fillColor = paint(0x1E2A21) }
+          else if id == "road_area_pier" { fill.fillColor = paint(0x1C1C1E) }
+          else if id.hasPrefix("land") { fill.fillColor = paint(0x202022) }
+        } else if let line = layer as? MLNLineStyleLayer {
+          if id == "waterway" { line.lineColor = paint(0x17293B) }
+          else if id.hasSuffix("_casing") { line.lineColor = paint(0x2A2A2D) }
+          else if id.hasPrefix("highway_motorway") { line.lineColor = paint(0x8A6D3B) }
+          else if id.hasPrefix("highway_major") { line.lineColor = paint(0x606066) }
+          else if id == "highway_minor" { line.lineColor = paint(0x434347) }
+          else if id == "highway_path" { line.lineColor = paint(0x38383B) }
+        } else if let names = layer as? MLNSymbolStyleLayer {
+          let hex: UInt32
+          if id == "water_name" { hex = 0x7FA6C9 }
+          else if id.hasPrefix("highway_name") { hex = 0xC7C7CC }
+          else if id.hasPrefix("place_") { hex = 0xE5E5EA }
+          else { continue }
+          names.textColor = paint(hex)
+          names.textHaloColor = paint(0x1C1C1E)
+          names.textHaloWidth = NSExpression(forConstantValue: 1.2)
+        }
+      }
+    }
+
     /// Tracks under places under riders. A new style starts empty, so this runs for each.
     func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
       images = []
+      if dark { Self.brighten(style) }
       let tracks = MLNShapeSource(identifier: "motoplay-lines", shape: nil, options: nil)
       style.addSource(tracks)
       let line = MLNLineStyleLayer(identifier: "motoplay-lines", source: tracks)

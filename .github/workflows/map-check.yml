@@ -38,7 +38,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # swangle: under swiftshader_indirect MapLibre's OpenGL renderer draws no names or pins.
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash .github/scripts/map-check.sh
       - name: Push the pictures and the log
         if: always()
