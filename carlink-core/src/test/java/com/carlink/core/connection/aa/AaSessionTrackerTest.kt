@@ -375,6 +375,16 @@ class AaSessionTrackerTest {
         assertEquals(com.carlink.core.core.LinkProblem.HEAD_UNIT_SERVER_STUCK, failure.reason.toLinkProblem())
     }
 
+    /** As on a real phone (31 Dec 2026): the engine reports the connection before the silent handshake. */
+    @Test fun aStuckHeadUnitServerIsNamedAfterTheConnectionWasReported() {
+        val t = self()
+        t.state(P.CONNECTION_CONNECTING)
+        t.state(P.CONNECTION_CONNECTED)
+        t.state(P.CONNECTION_STARTING_TRANSPORT)
+        assertEquals(FailureReason.HEAD_UNIT_SERVER_STUCK,
+            t.event(EngineEvent.HEAD_UNIT_SERVER_STUCK, "endpoint=127.0.0.1:5277;count=1").failure().reason)
+    }
+
     @Test fun selfModeWaitsWithoutTimeoutAndFailsOnADrop() {
         val t = self()
         assertEquals(emptyList<AdapterEvent>(), t.after(limits.acceptTimeoutMillis + 1))

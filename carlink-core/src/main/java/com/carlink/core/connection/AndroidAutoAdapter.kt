@@ -217,8 +217,11 @@ class AndroidAutoAdapter internal constructor(
         Log.i(TAG, "start transport=${plan.transport} path=${plan.path} phone=${plan.phoneAddress != null} attempt=${plan.attempt} self=${plan.selfMode}")
         deliver(s, tracker.begin(now))
         val profile = vehicleProfile().name
-        if (plan.selfMode) send(AaProtocol.COMMAND_START_SELF) { putExtra(AaProtocol.EXTRA_VEHICLE_PROFILE, profile) }
-        else when (plan.transport) {
+        if (plan.selfMode) {
+            com.carlink.core.diagnostics.EventLog.add("CarLink", "Android Auto on this phone: " +
+                com.carlink.core.detect.AndroidAutoRole.describe(context))
+            send(AaProtocol.COMMAND_START_SELF) { putExtra(AaProtocol.EXTRA_VEHICLE_PROFILE, profile) }
+        } else when (plan.transport) {
             Transport.WIRELESS -> send(AaProtocol.COMMAND_START_WIRELESS) {
                 putExtra(AaProtocol.EXTRA_ADDRESS, plan.pokeAddress)
                 putExtra(AaProtocol.EXTRA_VEHICLE_PROFILE, profile)
