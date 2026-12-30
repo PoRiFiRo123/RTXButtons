@@ -1,0 +1,294 @@
+12-30 18:24:47.069  3250  3250 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:24:47.383  3334  3334 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 18:24:47.405  3334  3334 I AndroidRuntime: Using default boot image
+12-30 18:24:47.406  3334  3334 I AndroidRuntime: Leaving lock profiling enabled
+12-30 18:24:47.584  3334  3334 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 18:24:47.639  1109  1948 D EGL_emulation: app_time_stats: avg=3589.23ms min=3589.23ms max=3589.23ms count=1
+12-30 18:24:47.868  3334  3334 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-30 18:24:48.048   835   899 D EGL_emulation: app_time_stats: avg=3469.04ms min=1430.31ms max=5507.77ms count=2
+12-30 18:24:48.174   835  3389 I OpenGLRenderer: Davey! duration=1702ms; Flags=0, FrameTimelineVsyncId=4369, IntendedVsync=51088388437, Vsync=52671721707, InputEventId=0, HandleInputStart=52679762765, AnimationStart=52679763386, PerformTraversalsStart=52764460689, DrawStart=52774786915, FrameDeadline=51105055103, FrameInterval=52679600462, FrameStartTime=16666666, SyncQueued=52776637247, SyncStart=52776941516, IssueDrawCommandsStart=52777021364, SwapBuffers=52783526260, FrameCompleted=52791524680, DequeueBufferDuration=3055, QueueBufferDuration=177392, GpuCompleted=52791524680, SwapBuffersCompleted=52784353705, DisplayPresentTime=0, CommandSubmissionCompleted=52783526260, 
+12-30 18:24:49.115   835   899 D EGL_emulation: app_time_stats: avg=1067.70ms min=1067.70ms max=1067.70ms count=1
+12-30 18:24:49.141   835  1361 I OpenGLRenderer: Davey! duration=1091ms; Flags=0, FrameTimelineVsyncId=4410, IntendedVsync=52771721703, Vsync=53188388353, InputEventId=0, HandleInputStart=53325503475, AnimationStart=53325504217, PerformTraversalsStart=53363886727, DrawStart=53849141831, FrameDeadline=52821721701, FrameInterval=53193574674, FrameStartTime=16666666, SyncQueued=53849171897, SyncStart=53849195982, IssueDrawCommandsStart=53850019238, SwapBuffers=53851218025, FrameCompleted=53863026645, DequeueBufferDuration=3476, QueueBufferDuration=427117, GpuCompleted=53863026645, SwapBuffersCompleted=53852247095, DisplayPresentTime=0, CommandSubmissionCompleted=53851218025, 
+12-30 18:24:49.891  3420  3420 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:24:49.920   835  1361 I OpenGLRenderer: Davey! duration=1298ms; Flags=0, FrameTimelineVsyncId=4436, IntendedVsync=53338388347, Vsync=54605054963, InputEventId=0, HandleInputStart=54617305589, AnimationStart=54617306230, PerformTraversalsStart=54619226111, DrawStart=54630542154, FrameDeadline=53888388325, FrameInterval=54615945070, FrameStartTime=16666666, SyncQueued=54630611764, SyncStart=54632160028, IssueDrawCommandsStart=54632201986, SwapBuffers=54632995416, FrameCompleted=54638141648, DequeueBufferDuration=2615, QueueBufferDuration=4671807, GpuCompleted=54638086324, SwapBuffersCompleted=54638141648, DisplayPresentTime=0, CommandSubmissionCompleted=54632995416, 
+12-30 18:24:50.562   835   899 D EGL_emulation: app_time_stats: avg=723.24ms min=660.46ms max=786.03ms count=2
+12-30 18:24:51.259  1109  1948 D EGL_emulation: app_time_stats: avg=1808.92ms min=924.59ms max=2693.25ms count=2
+12-30 18:24:51.443  3523  3523 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:24:52.267  1546  3543 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:24:52.268  1546  3543 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:24:52.269  1546  3543 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:24:53.812  1546  3546 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-30 18:24:54.045  3641  3641 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:24:54.895   835   899 D EGL_emulation: app_time_stats: avg=2166.62ms min=425.53ms max=3907.72ms count=2
+12-30 18:24:55.091   835  2439 I OpenGLRenderer: Davey! duration=733ms; Flags=0, FrameTimelineVsyncId=4577, IntendedVsync=59071721451, Vsync=59621721429, InputEventId=0, HandleInputStart=59632877501, AnimationStart=59632878152, PerformTraversalsStart=59632986465, DrawStart=59633017473, FrameDeadline=59671721427, FrameInterval=59631690647, FrameStartTime=16666666, SyncQueued=59633081632, SyncStart=59634303499, IssueDrawCommandsStart=59634330500, SwapBuffers=59790185162, FrameCompleted=59806027255, DequeueBufferDuration=3206, QueueBufferDuration=137537, GpuCompleted=59806027255, SwapBuffersCompleted=59794853182, DisplayPresentTime=0, CommandSubmissionCompleted=59790185162, 
+12-30 18:24:56.445  3825  3825 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:24:57.161  1109  1948 D EGL_emulation: app_time_stats: avg=2951.03ms min=188.78ms max=5713.29ms count=2
+12-30 18:24:57.954  3399  3723 I TestRunner: run started: 3 tests
+12-30 18:24:57.962  3399  3723 I TestRunner: started: ridersMapLight(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:24:58.992  3399  3949 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:24:58.993  3399  3949 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:24:59.018  3399  3949 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:24:59.141   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:24:59.182  1109  1948 D EGL_emulation: app_time_stats: avg=347.43ms min=43.21ms max=1136.93ms count=5
+12-30 18:24:59.767   835   899 D EGL_emulation: app_time_stats: avg=2434.95ms min=160.59ms max=4709.32ms count=2
+12-30 18:24:59.864   835   899 D EGL_emulation: app_time_stats: avg=13199.50ms min=13199.50ms max=13199.50ms count=1
+12-30 18:25:00.066  3399  3399 W OpenGLRenderer: Unknown dataspace 0
+12-30 18:25:00.276  3399  3971 I CarLink-Capabilities: GL renderer 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' in 188 ms
+12-30 18:25:00.795   835   899 D EGL_emulation: app_time_stats: avg=340.97ms min=18.38ms max=548.41ms count=3
+12-30 18:25:01.699  3399  3946 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:25:01.699  3399  3946 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:25:01.766  3399  3946 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:01.806  3399  3970 I CarLink-Capabilities: probed in 1712 ms: DeviceCapabilities(panel=1080x2400, signals=DeviceSignals(totalRamMb=2475, lowRamDevice=false, cpuCores=2, supportedAbis=[x86_64, arm64-v8a], cpuMaxMhz=0, gpuRenderer=Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)), memoryClassMb=192), h264=DecoderInfo(name=c2.goldfish.h264.decoder, hardware=true, maxFps={720x1280=30, 1080x1920=30, 1080x2400=30, 810x1800=30, 540x1200=30, 2560x1440=30}), h265=DecoderInfo(name=c2.goldfish.hevc.decoder, hardware=true, maxFps={720x1280=30, 1080x1920=30, 1080x2400=30, 810x1800=30, 540x1200=30, 2560x1440=30}))
+12-30 18:25:02.077  3399  3990 I OpenGLRenderer: Davey! duration=1976ms; Flags=1, FrameTimelineVsyncId=5093, IntendedVsync=64821721221, Vsync=65005054547, InputEventId=0, HandleInputStart=65012132308, AnimationStart=65012137447, PerformTraversalsStart=65012140523, DrawStart=66502879445, FrameDeadline=64838387887, FrameInterval=65010338130, FrameStartTime=16666666, SyncQueued=66568347482, SyncStart=66569914886, IssueDrawCommandsStart=66573525573, SwapBuffers=66716147034, FrameCompleted=66800226901, DequeueBufferDuration=4789, QueueBufferDuration=58018556, GpuCompleted=66800226901, SwapBuffersCompleted=66782795070, DisplayPresentTime=0, CommandSubmissionCompleted=66716147034, 
+12-30 18:25:03.081  4005  4005 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:03.174  3250  3260 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:25:03.175  3250  3260 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:25:03.177  3250  3260 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:25:03.467  3399  4058 I Mbgl-EGLConfigChooser: In emulator: false
+12-30 18:25:03.636  3399  3433 I OpenGLRenderer: Davey! duration=886ms; Flags=0, FrameTimelineVsyncId=5427, IntendedVsync=67471721115, Vsync=67471721115, InputEventId=0, HandleInputStart=67472525359, AnimationStart=67472527193, PerformTraversalsStart=68188033556, DrawStart=68201851686, FrameDeadline=67488387781, FrameInterval=67472518607, FrameStartTime=16666666, SyncQueued=68203399996, SyncStart=68203430783, IssueDrawCommandsStart=68203494552, SwapBuffers=68207205195, FrameCompleted=68357830565, DequeueBufferDuration=2765, QueueBufferDuration=151363, GpuCompleted=68357830565, SwapBuffersCompleted=68313415999, DisplayPresentTime=0, CommandSubmissionCompleted=68207205195, 
+12-30 18:25:03.827  3399  4077 I Mbgl    : {TextureViewRend}[General]: GPU Identifier: Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+12-30 18:25:03.881  4026  4026 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:04.093  3399  3399 V Mbgl-ConnectivityReceiver: connected - true
+12-30 18:25:04.195  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:04.198  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/styles/liberty). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:04.292  4103  4103 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:04.548  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:04.551  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:04.596  3399  4151 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:04.608  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:04.628  3399  4152 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:04.686  3399  3946 D EGL_emulation: app_time_stats: avg=519.93ms min=136.82ms max=1530.62ms count=5
+12-30 18:25:04.689  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:04.741  3399  3399 I MapCheck: riders_light map ready, style=https://tiles.openfreemap.org/styles/liberty loaded=true
+12-30 18:25:04.741  3399  3399 I MapCheck: riders_light view=1080x2400 placeholder=false
+12-30 18:25:05.272  3399  4058 D EGL_emulation: app_time_stats: avg=200.35ms min=33.33ms max=397.67ms count=7
+12-30 18:25:05.586  3399  4151 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:05.714  3399  3946 D EGL_emulation: app_time_stats: avg=146.82ms min=126.27ms max=172.37ms count=7
+12-30 18:25:06.283  3399  4058 D EGL_emulation: app_time_stats: avg=126.34ms min=56.84ms max=240.96ms count=8
+12-30 18:25:06.593  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5861/3798.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:06.783  3399  3946 D EGL_emulation: app_time_stats: avg=152.66ms min=116.67ms max=181.49ms count=7
+12-30 18:25:06.834  3399  4175 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (4152) at void okhttp3.internal.http2.Http2Writer.flush()(Http2Writer.kt:121) waiters=3 in okhttp3.internal.http2.Http2Stream okhttp3.internal.http2.Http2Connection.newStream(int, java.util.List, boolean) for 1.261s
+12-30 18:25:07.106  3399  4152 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:07.160  3399  4176 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (4152) at void okhttp3.internal.http2.Http2Writer.flush()(Http2Writer.kt:121) waiters=4 in okhttp3.internal.http2.Http2Stream okhttp3.internal.http2.Http2Connection.newStream(int, java.util.List, boolean) for 1.469s
+12-30 18:25:07.161  3399  4087 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (4152) at void okhttp3.internal.http2.Http2Writer.flush()(Http2Writer.kt:121) waiters=2 in void okhttp3.internal.http2.Http2Writer.flush() for 1.687s
+12-30 18:25:07.163  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:07.181  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5861/3797.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:07.195  4201  4201 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:07.339  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/9/366/237.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:07.432  3399  4058 D EGL_emulation: app_time_stats: avg=229.40ms min=69.71ms max=602.11ms count=5
+12-30 18:25:07.440  3399  4174 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:07.642  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5862/3798.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:07.646  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:07.739  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5862/3799.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:07.845  3399  4175 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:07.858  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5862/3797.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:07.990  3399  4176 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:08.004  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/13/5861/3799.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:08.127  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:08.130  3399  4152 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:08.132  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Italic/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:08.157  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:08.366  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:08.503  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/256-511.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:09.204   835   899 D EGL_emulation: app_time_stats: avg=2795.27ms min=5.36ms max=7922.93ms count=3
+12-30 18:25:09.906  3399  4058 D EGL_emulation: app_time_stats: avg=2474.10ms min=2474.10ms max=2474.10ms count=1
+12-30 18:25:09.954  3399  3946 D EGL_emulation: app_time_stats: avg=1056.68ms min=152.52ms max=2497.79ms count=3
+12-30 18:25:09.977  4314  4314 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:11.207   835   899 D EGL_emulation: app_time_stats: avg=1001.15ms min=96.08ms max=1906.23ms count=2
+12-30 18:25:11.353  4391  4391 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:11.391  4392  4392 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:11.679  4404  4404 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:12.504   835   899 D EGL_emulation: app_time_stats: avg=1297.63ms min=1297.63ms max=1297.63ms count=1
+12-30 18:25:13.204  3334  4566 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:25:13.205  3334  4566 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:25:13.208  3334  4566 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:25:13.249  3334  4566 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:25:13.251  3334  4566 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:25:13.588   835   899 D EGL_emulation: app_time_stats: avg=213.92ms min=5.47ms max=671.52ms count=5
+12-30 18:25:14.627   835   899 D EGL_emulation: app_time_stats: avg=169.87ms min=2.62ms max=305.44ms count=6
+12-30 18:25:15.130   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:16.095   835   899 D EGL_emulation: app_time_stats: avg=484.60ms min=12.13ms max=1244.35ms count=3
+12-30 18:25:16.102   523  4621 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:25:16.197   523  4621 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:25:16.370  4596  4637 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 18:25:16.371  4596  4637 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 18:25:16.372  4596  4637 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 18:25:16.753  4596  4596 W OpenGLRenderer: Unknown dataspace 0
+12-30 18:25:16.883  4596  4635 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:25:16.886  4596  4635 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:25:17.170   835   899 D EGL_emulation: app_time_stats: avg=106.79ms min=1.61ms max=187.70ms count=9
+12-30 18:25:17.296  4596  4635 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:17.520  4596  4610 I OpenGLRenderer: Davey! duration=746ms; Flags=1, FrameTimelineVsyncId=6452, IntendedVsync=81505053887, Vsync=81505053887, InputEventId=0, HandleInputStart=81510614999, AnimationStart=81510618316, PerformTraversalsStart=81510621211, DrawStart=82032888526, FrameDeadline=81521720553, FrameInterval=81510581868, FrameStartTime=16666666, SyncQueued=82033969243, SyncStart=82036876423, IssueDrawCommandsStart=82119541903, SwapBuffers=82210888440, FrameCompleted=82254706770, DequeueBufferDuration=3015, QueueBufferDuration=2590423, GpuCompleted=82254706770, SwapBuffersCompleted=82237647373, DisplayPresentTime=0, CommandSubmissionCompleted=82210888440, 
+12-30 18:25:18.340   835   899 D EGL_emulation: app_time_stats: avg=187.73ms min=1.96ms max=374.46ms count=6
+12-30 18:25:18.433   835   899 D EGL_emulation: app_time_stats: avg=18569.16ms min=18569.16ms max=18569.16ms count=1
+12-30 18:25:19.408   835   899 D EGL_emulation: app_time_stats: avg=122.78ms min=5.84ms max=203.92ms count=8
+12-30 18:25:20.998   835   899 D EGL_emulation: app_time_stats: avg=529.93ms min=162.06ms max=1225.75ms count=3
+12-30 18:25:22.758   835   899 D EGL_emulation: app_time_stats: avg=1759.78ms min=1759.78ms max=1759.78ms count=1
+12-30 18:25:24.112   835   899 D EGL_emulation: app_time_stats: avg=677.20ms min=540.01ms max=814.39ms count=2
+12-30 18:25:28.906   835   899 D EGL_emulation: app_time_stats: avg=4793.29ms min=4793.29ms max=4793.29ms count=1
+12-30 18:25:30.054  1546  3158 D LT_OkHttpChannelBuilder: Using Spatula header keyless authentication.
+12-30 18:25:30.210  1546  4804 I NnApiDriverManager: Registering application with GPU 'Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))' by 'Google (Google Inc. (Google))' [CONTEXT service_id=301 ]
+12-30 18:25:31.160   835   899 D EGL_emulation: app_time_stats: avg=2253.99ms min=2253.99ms max=2253.99ms count=1
+12-30 18:25:34.836  3399  3723 I TestRunner: finished: ridersMapLight(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:25:34.864  3399  3723 I TestRunner: started: ridersMapDark(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:25:35.117   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:35.826   835   899 D EGL_emulation: app_time_stats: avg=4665.77ms min=4665.77ms max=4665.77ms count=1
+12-30 18:25:35.834   835   899 D EGL_emulation: app_time_stats: avg=17400.46ms min=17400.46ms max=17400.46ms count=1
+12-30 18:25:36.300  3399  3946 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:36.608  3399  3990 I OpenGLRenderer: Davey! duration=1393ms; Flags=1, FrameTimelineVsyncId=7327, IntendedVsync=99921719817, Vsync=100605053123, InputEventId=0, HandleInputStart=100622210044, AnimationStart=100622214061, PerformTraversalsStart=100622217147, DrawStart=101128457394, FrameDeadline=99938386483, FrameInterval=100620983215, FrameStartTime=16666666, SyncQueued=101220631214, SyncStart=101228549897, IssueDrawCommandsStart=101228638663, SwapBuffers=101290696546, FrameCompleted=101322747734, DequeueBufferDuration=2986, QueueBufferDuration=2590523, GpuCompleted=101322747734, SwapBuffersCompleted=101294543202, DisplayPresentTime=2322206419768861010, CommandSubmissionCompleted=101290696546, 
+12-30 18:25:37.139  3399  4929 I Mbgl-EGLConfigChooser: In emulator: false
+12-30 18:25:37.399   835   899 D EGL_emulation: app_time_stats: avg=1565.54ms min=1565.54ms max=1565.54ms count=1
+12-30 18:25:37.541  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:37.546  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/styles/dark). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:38.187  3399  3946 D EGL_emulation: app_time_stats: avg=267.69ms min=35.13ms max=604.92ms count=6
+12-30 18:25:38.317   835   899 D EGL_emulation: app_time_stats: avg=1245.42ms min=85.79ms max=2405.05ms count=2
+12-30 18:25:38.443  3399  4929 D EGL_emulation: app_time_stats: avg=152.03ms min=1.78ms max=353.49ms count=7
+12-30 18:25:38.818  3399  3399 I MapCheck: riders_dark map ready, style=https://tiles.openfreemap.org/styles/dark loaded=true
+12-30 18:25:38.821  3399  3399 I MapCheck: riders_dark view=1080x2400 placeholder=false
+12-30 18:25:39.189  3399  3946 D EGL_emulation: app_time_stats: avg=189.60ms min=42.30ms max=288.61ms count=5
+12-30 18:25:39.615  3399  4929 D EGL_emulation: app_time_stats: avg=146.51ms min=67.14ms max=223.27ms count=8
+12-30 18:25:39.654  3399  3399 V Mbgl-ConnectivityReceiver: connected - true
+12-30 18:25:40.460  3399  3946 D EGL_emulation: app_time_stats: avg=254.13ms min=125.55ms max=682.48ms count=5
+12-30 18:25:40.679  3399  4929 D EGL_emulation: app_time_stats: avg=354.37ms min=73.20ms max=555.84ms count=3
+12-30 18:25:41.164  4976  4976 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:46.112   835   899 D EGL_emulation: app_time_stats: avg=7794.55ms min=7794.55ms max=7794.55ms count=1
+12-30 18:25:47.880   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:48.321  4596  4635 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:25:48.418  4596  4635 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:25:48.432  4596  4635 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:48.452   835   899 D EGL_emulation: app_time_stats: avg=11052.67ms min=11052.67ms max=11052.67ms count=1
+12-30 18:25:49.225  1109  1948 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:49.425  1709  2771 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:49.740  3399  3723 I TestRunner: finished: ridersMapDark(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:25:49.743  3399  3723 I TestRunner: started: mapScreen(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:25:50.110   835   899 D EGL_emulation: app_time_stats: avg=3998.25ms min=3998.25ms max=3998.25ms count=1
+12-30 18:25:50.120   835   899 D EGL_emulation: app_time_stats: avg=1668.18ms min=1668.18ms max=1668.18ms count=1
+12-30 18:25:50.888   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:51.362   835   899 D EGL_emulation: app_time_stats: avg=1241.10ms min=1241.10ms max=1241.10ms count=1
+12-30 18:25:51.546   835   899 D EGL_emulation: app_time_stats: avg=716.52ms min=299.36ms max=1133.69ms count=2
+12-30 18:25:51.786  1109  1948 D EGL_emulation: app_time_stats: avg=361.35ms min=20.50ms max=1139.80ms count=6
+12-30 18:25:52.598  3399  3946 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:25:52.928  3399  5154 I OpenGLRenderer: Davey! duration=1237ms; Flags=1, FrameTimelineVsyncId=9090, IntendedVsync=116355052493, Vsync=116505052487, InputEventId=0, HandleInputStart=116519469691, AnimationStart=116519472316, PerformTraversalsStart=116519474039, DrawStart=117514817173, FrameDeadline=116371719159, FrameInterval=116519339508, FrameStartTime=16666666, SyncQueued=117559968933, SyncStart=117561545094, IssueDrawCommandsStart=117561605076, SwapBuffers=117562850760, FrameCompleted=117594218324, DequeueBufferDuration=3236, QueueBufferDuration=288738, GpuCompleted=117594218324, SwapBuffersCompleted=117566222110, DisplayPresentTime=0, CommandSubmissionCompleted=117562850760, 
+12-30 18:25:53.693   835   899 D EGL_emulation: app_time_stats: avg=1073.83ms min=239.12ms max=1908.55ms count=2
+12-30 18:25:54.208  3399  5171 I Mbgl-EGLConfigChooser: In emulator: false
+12-30 18:25:54.456  3399  5154 I OpenGLRenderer: Davey! duration=901ms; Flags=0, FrameTimelineVsyncId=9491, IntendedVsync=118271719083, Vsync=118271719083, InputEventId=0, HandleInputStart=118271999931, AnimationStart=118272003087, PerformTraversalsStart=118757219292, DrawStart=118928891764, FrameDeadline=118288385749, FrameInterval=118271982098, FrameStartTime=16666666, SyncQueued=119118019693, SyncStart=119127293334, IssueDrawCommandsStart=119127554211, SwapBuffers=119150686217, FrameCompleted=119182716657, DequeueBufferDuration=4738, QueueBufferDuration=6638886, GpuCompleted=119182716657, SwapBuffersCompleted=119160463589, DisplayPresentTime=0, CommandSubmissionCompleted=119150686217, 
+12-30 18:25:54.679  5179  5179 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:54.695  3399  5154 I OpenGLRenderer: Davey! duration=822ms; Flags=0, FrameTimelineVsyncId=9507, IntendedVsync=118588385737, Vsync=119321719041, InputEventId=0, HandleInputStart=119337403588, AnimationStart=119337406093, PerformTraversalsStart=119359999277, DrawStart=119360843602, FrameDeadline=119205052379, FrameInterval=119335733943, FrameStartTime=16666666, SyncQueued=119374257980, SyncStart=119374323643, IssueDrawCommandsStart=119374367004, SwapBuffers=119376803950, FrameCompleted=119410647731, DequeueBufferDuration=4048, QueueBufferDuration=4438681, GpuCompleted=119410647731, SwapBuffersCompleted=119383277045, DisplayPresentTime=0, CommandSubmissionCompleted=119376803950, 
+12-30 18:25:55.436  5203  5203 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:25:55.485  3399  3946 D EGL_emulation: app_time_stats: avg=360.86ms min=46.17ms max=1594.22ms count=7
+12-30 18:25:55.654  3399  3399 I MapCheck: map_screen map ready, style=https://tiles.openfreemap.org/styles/liberty loaded=true
+12-30 18:25:55.654  3399  3399 I MapCheck: map_screen view=1080x2400 placeholder=false
+12-30 18:25:55.750  3399  5171 D EGL_emulation: app_time_stats: avg=140.23ms min=14.90ms max=431.08ms count=9
+12-30 18:25:56.077  3399  4152 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.089  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/1/1/1.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.094  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.097  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/1/1/0.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.282  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.482  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/14.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.547  3399  5243 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.561  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.568  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/15.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.574  3399  5258 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.592  3399  3946 D EGL_emulation: app_time_stats: avg=151.53ms min=127.67ms max=201.29ms count=7
+12-30 18:25:56.606  3399  4151 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.607  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/15.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.634  3399  5244 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.753  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/14.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.782  3399  5243 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (4174) at void okhttp3.internal.http2.Http2Writer.headers(boolean, int, java.util.List)(Http2Writer.kt:311) waiters=14 in okhttp3.internal.http2.Http2Stream okhttp3.internal.http2.Http2Connection.newStream(int, java.util.List, boolean) for 185ms
+12-30 18:25:56.787  3399  5171 D EGL_emulation: app_time_stats: avg=207.35ms min=76.24ms max=262.07ms count=5
+12-30 18:25:56.792  3399  5250 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (5243) at void okhttp3.internal.http2.Http2Writer.headers(boolean, int, java.util.List)(Http2Writer.kt:311) waiters=13 in okhttp3.internal.http2.Http2Stream okhttp3.internal.http2.Http2Connection.newStream(int, java.util.List, boolean) for 425ms
+12-30 18:25:56.798  3399  5252 W nishit.motoplay: Long monitor contention with owner OkHttp https://tiles.openfreemap.org/... (5243) at void okhttp3.internal.http2.Http2Writer.headers(boolean, int, java.util.List)(Http2Writer.kt:311) waiters=15 in okhttp3.internal.http2.Http2Stream okhttp3.internal.http2.Http2Connection.newStream(int, java.util.List, boolean) for 351ms
+12-30 18:25:56.837  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/11.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.860  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/12.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:56.893  3399  3399 V Mbgl-ConnectivityReceiver: connected - true
+12-30 18:25:56.926  3399  5259 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.943  3399  5260 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:56.945  3399  4176 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.119  3399  4174 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.136  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/13.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:57.144  3399  4087 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.463  3399  4175 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.467  3399  5261 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.471  3399  5243 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.629  3399  5248 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.630  3399  5245 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.647  3399  5250 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.648  3399  5247 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.655  3399  5249 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.665  3399  4152 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.671  3399  5252 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.687  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/14.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:57.777  3399  4151 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:57.814  3399  3946 D EGL_emulation: app_time_stats: avg=268.04ms min=49.46ms max=374.12ms count=4
+12-30 18:25:57.845  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/16.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:57.905  3399  5251 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:58.071  3399  5258 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:58.087  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/14.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.090  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/16.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.100  3399  4177 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:58.322  3399  4174 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:58.323  3399  5244 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:25:58.324  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/16.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.325  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/16.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.331  3399  5171 D EGL_emulation: app_time_stats: avg=308.70ms min=103.10ms max=624.38ms count=5
+12-30 18:25:58.339  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/12.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.485  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/11.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.486  3399  5258 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.624  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/13.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.625  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/21/15.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.625  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/22/12.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.631  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/11.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.631  3399  4152 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.694  3399  5250 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.774  3399  4035 W nishit.motoplay: Long monitor contention with owner OkHttp TaskRunner (4114) at void okhttp3.internal.concurrent.TaskRunner$runnable$1.run()(TaskRunner.kt:58) waiters=0 in void okhttp3.internal.concurrent.TaskQueue.schedule(okhttp3.internal.concurrent.Task, long) for 144ms
+12-30 18:25:58.788  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/12.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.788  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/23/13.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.788  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/11.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/13.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/natural_earth/ne2sr/5/24/15.png). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/5/3.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/0/0/0.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/5/2.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.789  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/5/4.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.790  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/6/2.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.793  3399  5244 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.800  3399  5260 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-30 18:25:58.800  3399  5243 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-30 18:25:58.801  3399  5247 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.801  3399  4177 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.801  3399  5249 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.801  3399  4176 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-30 18:25:58.803  3399  4151 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.806  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/6/3.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.806  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/3/6/4.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:25:58.814  3399  4087 W Mbgl-HttpRequest: Request failed due to a permanent error: Canceled 
+12-30 18:25:58.827  3399  4174 W Mbgl-HttpRequest: Request failed due to a permanent error: stream was reset: CANCEL 
+12-30 18:25:58.888  3399  3946 D EGL_emulation: app_time_stats: avg=203.39ms min=60.27ms max=301.10ms count=5
+12-30 18:25:59.494  3399  5171 D EGL_emulation: app_time_stats: avg=193.77ms min=29.15ms max=369.48ms count=6
+12-30 18:25:59.683  5356  5356 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-30 18:26:00.044   835   899 D EGL_emulation: app_time_stats: avg=2114.22ms min=84.45ms max=5796.82ms count=3
+12-30 18:26:00.168  3399  3946 D EGL_emulation: app_time_stats: avg=255.93ms min=154.27ms max=472.64ms count=5
+12-30 18:26:00.582  3399  5171 D EGL_emulation: app_time_stats: avg=217.55ms min=94.94ms max=464.85ms count=5
+12-30 18:26:00.762  3399  5251 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:26:00.773  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/11/1465/949.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:26:00.817  3399  5248 V Mbgl-HttpRequest: [HTTP] Request was successful (code = 200).
+12-30 18:26:00.880  3399  4035 D Mbgl-HttpRequest: [HTTP] This request was cancelled (https://tiles.openfreemap.org/planet/20261227_080001_pt/14/11723/7596.pbf). This is expected for tiles that were being prefetched but are no longer needed for the map to render.
+12-30 18:26:01.503  3399  3946 D EGL_emulation: app_time_stats: avg=221.66ms min=156.44ms max=432.33ms count=6
+12-30 18:26:01.638  3399  5171 D EGL_emulation: app_time_stats: avg=264.00ms min=225.43ms max=336.64ms count=4
+12-30 18:26:02.535  3399  3946 D EGL_emulation: app_time_stats: avg=343.30ms min=212.59ms max=549.92ms count=3
+12-30 18:26:02.744  3399  5171 D EGL_emulation: app_time_stats: avg=368.43ms min=254.85ms max=452.14ms count=3
+12-30 18:26:04.357   835   899 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:26:04.889  4596  4635 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-30 18:26:04.889  4596  4635 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 18:26:04.998  4596  4635 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:26:05.260   835   899 D EGL_emulation: app_time_stats: avg=5215.76ms min=5215.76ms max=5215.76ms count=1
+12-30 18:26:05.486   835   899 D EGL_emulation: app_time_stats: avg=4708.01ms min=223.53ms max=13281.49ms count=3
+12-30 18:26:08.156  1709  2771 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:26:08.326  1109  1948 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-30 18:26:09.007  3399  3723 I TestRunner: finished: mapScreen(com.carlink.app.ui.rides.FreeMapDrawsTest)
+12-30 18:26:09.010  3399  3723 I TestRunner: run finished: 3 tests, 0 failed, 0 ignored
+12-30 18:26:09.622  1109  1363 I OpenGLRenderer: Davey! duration=731ms; Flags=0, FrameTimelineVsyncId=10620, IntendedVsync=133571718471, Vsync=133871718459, InputEventId=0, HandleInputStart=133885033320, AnimationStart=133885033850, PerformTraversalsStart=133885323281, DrawStart=133885355541, FrameDeadline=133988385121, FrameInterval=133876534032, FrameStartTime=16666666, SyncQueued=133885614213, SyncStart=133898066172, IssueDrawCommandsStart=133901235335, SwapBuffers=134122748916, FrameCompleted=134315270860, DequeueBufferDuration=6045209, QueueBufferDuration=2242172, GpuCompleted=134315270860, SwapBuffersCompleted=134132173369, DisplayPresentTime=0, CommandSubmissionCompleted=134122748916, 
+12-30 18:26:09.815   835   899 D EGL_emulation: app_time_stats: avg=4329.64ms min=4329.64ms max=4329.64ms count=1
+12-30 18:26:09.873  1109  1948 D EGL_emulation: app_time_stats: avg=199.13ms min=23.13ms max=353.43ms count=6
+12-30 18:26:10.041  3334  3334 I AndroidRuntime: VM exiting with result code 0.
+12-30 18:26:10.236   835  2218 I OpenGLRenderer: Davey! duration=701ms; Flags=0, FrameTimelineVsyncId=10719, IntendedVsync=133905051791, Vsync=133971718455, InputEventId=0, HandleInputStart=133986904460, AnimationStart=133986905010, PerformTraversalsStart=133987027178, DrawStart=133987200572, FrameDeadline=133921718457, FrameInterval=133986898638, FrameStartTime=16666666, SyncQueued=133987226901, SyncStart=133987245255, IssueDrawCommandsStart=133987262557, SwapBuffers=134356830666, FrameCompleted=134606930681, DequeueBufferDuration=3988, QueueBufferDuration=181258, GpuCompleted=134606930681, SwapBuffersCompleted=134554230387, DisplayPresentTime=0, CommandSubmissionCompleted=134356830666, 
