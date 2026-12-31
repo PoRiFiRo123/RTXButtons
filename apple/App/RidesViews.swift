@@ -40,7 +40,13 @@ struct RidesHomeView: View {
         case .edit(let g, let t): TripEditor(groupId: g, tripId: t)
         }
       }
-      .navigationDestination(item: $opened) { route in if route == .bike { BikeView() } else { TripView(tripId: "t1") } }
+      .navigationDestination(item: $opened) { route in
+        switch route {
+        case .bike: BikeView()
+        case .live(let g, let t): LiveMapView(groupId: g, tripId: t)
+        default: TripView(tripId: "t1")
+        }
+      }
       .refreshable { await rides.load(quiet: false) }
     }
     .sheet(item: Binding(get: { sheet.map { SheetKey(id: $0) } }, set: { sheet = $0?.id })) { key in
