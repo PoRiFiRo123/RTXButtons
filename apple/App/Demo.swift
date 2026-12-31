@@ -7,7 +7,7 @@ enum Demo {
   @MainActor static var page: RideRoute? {
     let args = ProcessInfo.processInfo.arguments
     guard on, let i = args.firstIndex(of: "-MotoPlayTab"), i + 1 < args.count else { return nil }
-    return args[i + 1] == "bike" ? .bike : args[i + 1] == "trip" ? .trip("t1") : nil
+    return args[i + 1] == "bike" ? .bike : args[i + 1] == "trip" ? .trip("t1") : args[i + 1] == "live" ? .live("g1", nil) : nil
   }
 
   static let expenses = [Expense(id: "e1", paidBy: "u2", title: "Fuel", paise: 180_000, shares: ["me", "u2", "u3"]),
@@ -45,6 +45,9 @@ enum Demo {
       item("q1", "paper", 170, ["title": "PUC", "expires": Time.format(now + 6 * day - 3600)]),
       item("r1", "ride", 1, ["km": 42.3, "min": 68]),
     ])
-    rides.preview(me: me, groups: groups, members: members, trips: trips)
+    rides.preview(me: me, groups: groups, members: members, trips: trips, positions: ["g1": [
+      RiderPosition(userId: "u2", groupId: "g1", name: "Asha Rao", lat: 13.0358, lng: 77.5970, speed: 14, tripId: nil, shareUntil: now + 3600, updatedAt: now),
+      RiderPosition(userId: "u3", groupId: "g1", name: "Bala Krishnan", lat: 13.0212, lng: 77.5905, speed: 12, tripId: nil, shareUntil: now + 3600, updatedAt: now),
+    ]])
   }
 }

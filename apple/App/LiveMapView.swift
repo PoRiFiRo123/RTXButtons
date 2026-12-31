@@ -16,6 +16,8 @@ struct LiveMapView: View {
   @State private var camera = MapCamera()
   /// The bottom panel's height: the map keeps its logo and riders above it.
   @State private var panelHeight: CGFloat = 0
+  /// The map runs under the status bar and the tab bar; the panel doesn't.
+  @State private var safe = EdgeInsets()
 
   var body: some View {
     let trip = rides.trip(tripId).flatMap { $0.status == .live ? $0 : nil }
@@ -25,7 +27,7 @@ struct LiveMapView: View {
     // A hazard far off must not zoom "Fit all" out, so it isn't among the pins.
     let hazards = (rides.hazards[groupId] ?? []).map { MapPin(id: "hazard\($0.id)", lat: $0.lat, lng: $0.lng, label: "!", hex: "#FF453A", kind: .place) }
     ZStack {
-      RideMapView(pins: pins + hazards, camera: camera, insets: UIEdgeInsets(top: 70, left: 8, bottom: panelHeight + 20, right: 8),
+      RideMapView(pins: pins + hazards, camera: camera, insets: UIEdgeInsets(top: safe.top + 70, left: 8, bottom: safe.bottom + panelHeight + 20, right: 8),
                   onUserPan: { follow = false }).ignoresSafeArea()
       VStack(spacing: 10) {
         // Who's on the map.
@@ -60,6 +62,7 @@ struct LiveMapView: View {
       }
       .padding(12)
     }
+    .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safe = $0 }
     .navigationTitle("").navigationBarTitleDisplayMode(.inline)
     .toolbarBackground(.hidden, for: .navigationBar)
     .animation(.snappy, value: banner)

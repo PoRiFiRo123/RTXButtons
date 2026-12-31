@@ -205,10 +205,11 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location tech.nishitrk.motoplay || true
           mkdir -p shots
           for mode in dark light; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in rides map settings bike trip; do
+            for tab in rides map settings bike trip live; do
               xcrun simctl terminate "$UDID" tech.nishitrk.motoplay || true
               xcrun simctl launch "$UDID" tech.nishitrk.motoplay -MotoPlayDemo -MotoPlayTab $tab
               sleep 6

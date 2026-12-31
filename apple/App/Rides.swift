@@ -281,7 +281,7 @@ final class Rides {
   }
 
   func poll(_ groupId: String) async {
-    guard signedIn else { return }
+    guard signedIn, !Demo.on else { return }
     do {
       positions[groupId] = try await select("positions?select=*,profile:profiles(name)&group_id=eq.\(groupId)").compactMap(Rows.position)
       pollProblem = nil
@@ -540,9 +540,10 @@ final class Rides {
   }
 
   /// Screenshots and previews: fixed data.
-  func preview(me: Profile, groups: [RideGroup], members: [String: [Member]], trips: [String: [Trip]]) {
+  func preview(me: Profile, groups: [RideGroup], members: [String: [Member]], trips: [String: [Trip]],
+               positions: [String: [RiderPosition]] = [:]) {
     session = Session(access: "", refresh: "", expiresAt: .distantFuture, userId: me.id)
-    self.me = me; self.groups = groups; self.members = members; self.trips = trips; loadedOnce = true
+    self.me = me; self.groups = groups; self.members = members; self.trips = trips; self.positions = positions; loadedOnce = true
   }
 }
 
