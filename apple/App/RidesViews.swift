@@ -47,7 +47,7 @@ struct RidesHomeView: View {
       switch key.id {
       case "create": GroupEditor(group: nil)
       case "join": JoinSheet(initial: rides.pendingJoin)
-      default: ShareSheet(fixedGroup: nil)
+      default: ShareSheet()
       }
     }
     .onChange(of: rides.pendingJoin, initial: true) { _, code in if code != nil && rides.signedIn { sheet = "join" } }
@@ -526,16 +526,16 @@ struct MemberSheet: View {
 struct ShareSheet: View {
   @Environment(Rides.self) private var rides
   @Environment(\.dismiss) private var dismiss
-  var fixedGroup: String?
+  /// Picked at first: the group whose map this was opened from.
+  var from: String?
   @State private var group: String?
   @State private var minutes = 60
 
   var body: some View {
     NavigationStack {
       Form {
-        if fixedGroup == nil {
-          Picker("Group", selection: $group) { ForEach(rides.groups) { Text($0.name).tag(Optional($0.id)) } }
-        }
+        // Always, also with one group: who will see me is the point of this sheet.
+        Picker("Share with", selection: $group) { ForEach(rides.groups) { Text($0.name).tag(Optional($0.id)) } }
         Picker("For", selection: $minutes) { Text("30 min").tag(30); Text("1 hour").tag(60); Text("2 hours").tag(120) }.pickerStyle(.segmented)
         Section { } footer: { Text("Your group sees you on its map until the timer ends. It keeps working with the screen off.") }
       }
@@ -544,12 +544,12 @@ struct ShareSheet: View {
         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Start") {
-            if let g = fixedGroup ?? group { rides.startSharing(group: g, trip: nil, until: .now.addingTimeInterval(Double(minutes) * 60)) }
+            if let g = group { rides.startSharing(group: g, trip: nil, until: .now.addingTimeInterval(Double(minutes) * 60)) }
             dismiss()
-          }.disabled((fixedGroup ?? group) == nil)
+          }.disabled(group == nil)
         }
       }
-      .onAppear { group = fixedGroup ?? rides.groups.first?.id }
+      .onAppear { group = from ?? rides.groups.first?.id }
     }
     .presentationDetents([.medium])
   }

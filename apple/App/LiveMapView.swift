@@ -80,7 +80,7 @@ struct LiveMapView: View {
       banner = a.title
       Task { try? await Task.sleep(for: .seconds(8)); if banner == a.title { banner = nil } }
     }
-    .sheet(isPresented: $shareSheet) { ShareSheet(fixedGroup: groupId) }
+    .sheet(isPresented: $shareSheet) { ShareSheet(from: groupId) }
     .sheet(isPresented: $reporting) {
       VStack(alignment: .leading, spacing: 14) {
         Text("What is on the road?").font(.title2.bold())
@@ -166,14 +166,17 @@ struct LiveMapView: View {
   }
 
   private func shareText(_ mine: Sharing?) -> String {
-    guard let mine else { return "Others can't see you on the map" }
+    guard let mine else {
+      return rides.sharing.map { "Not here. You are sharing with \(rides.group($0.groupId)?.name ?? "another group")" } ?? "Others can't see you on the map"
+    }
+    let name = rides.group(mine.groupId)?.name ?? "your group"
     if let problem = rides.sendProblem { return "Your position isn't going out: \(problem)" }
     if rides.sentAt == nil {
       return rides.sharer.imprecise ? "Turn on Precise Location for MotoPlay in the iPhone's Settings"
         : rides.sharer.allowed ? "Finding your position…" : "Allow location for MotoPlay in the iPhone's Settings"
     }
-    if mine.tripId != nil { return "During this trip" }
-    return "Until \((mine.until ?? .now).formatted(date: .omitted, time: .shortened))"
+    if mine.tripId != nil { return "With \(name) during the trip" }
+    return "With \(name) until \((mine.until ?? .now).formatted(date: .omitted, time: .shortened))"
   }
 
   private func quick(_ symbol: String, _ label: String, send: @escaping () async -> Bool) -> some View {

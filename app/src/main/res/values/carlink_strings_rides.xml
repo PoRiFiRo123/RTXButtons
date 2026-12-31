@@ -146,6 +146,8 @@
     <string name="carlink_rides_alert_stop_body">They pulled over.</string>
     <string name="carlink_rides_share_now">Share my position</string>
     <string name="carlink_rides_share_now_body">Let a group see you on its map for a while</string>
+    <string name="carlink_rides_share_with">Share with</string>
+    <string name="carlink_rides_sharing_elsewhere">Not here. You are sharing with %1$s</string>
     <string name="carlink_rides_share_sheet_body">Your group sees you on its map until the timer ends. It keeps working with the screen off.</string>
     <string name="carlink_rides_30_min">30 min</string>
     <string name="carlink_rides_1_hour">1 hour</string>
@@ -155,8 +157,6 @@
     <string name="carlink_rides_sharing_title">Sharing your position</string>
     <string name="carlink_rides_sharing_trip">With %1$s during the trip</string>
     <string name="carlink_rides_sharing_until">With %1$s until %2$s</string>
-    <string name="carlink_rides_sharing_trip_short">During this trip</string>
-    <string name="carlink_rides_until">Until %1$s</string>
     <string name="carlink_rides_finding">Finding your position…</string>
     <string name="carlink_rides_send_problem">Your position isn\'t going out: %1$s</string>
     <string name="carlink_rides_poll_problem">Can\'t load riders: %1$s</string>

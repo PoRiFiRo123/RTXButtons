@@ -300,6 +300,10 @@ object Rides {
     // region Sharing
 
     fun startSharing(groupId: String, tripId: String?, until: Long?) {
+        // One group at a time: the one before stops seeing this phone now, not when its timer ends.
+        _sharing.value?.groupId?.takeIf { it != groupId }?.let { old ->
+            scope.launch { runCatching { api.rpc("stop_sharing", JSONObject().put("p_group", old)) } }
+        }
         val sharing = Sharing(groupId, tripId, until)
         _sharing.value = sharing
         _link.update { it.copy(sent = false, sendProblem = null) }

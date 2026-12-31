@@ -364,6 +364,8 @@ final class Rides {
   func startSharing(group: String, trip: String?, until: Date?) {
     // A group trip records its own track; a solo recording ends here.
     if trip != nil { RideRecorder.shared.stop() }
+    // One group at a time: the one before stops seeing this phone now, not when its timer ends.
+    if let old = sharing?.groupId, old != group { Task { _ = try? await rpc("stop_sharing", ["p_group": old]) } }
     sharing = Sharing(groupId: group, tripId: trip, until: until)
     UserDefaults.standard.set(try? JSONEncoder().encode(sharing), forKey: "rides.sharing")
     sentAt = nil; sendProblem = nil; lastSent = .distantPast

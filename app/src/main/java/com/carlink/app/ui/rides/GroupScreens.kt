@@ -375,10 +375,10 @@ internal fun MemberSheet(group: Group, member: Member, onDone: () -> Unit) {
     }
 }
 
-/** Share my position with a group now, for 30 min, 1 h or 2 h. */
+/** Share my position with a group now, for 30 min, 1 h or 2 h. [group] is picked at first (the map it was opened from). */
 @Composable
-internal fun ManualShareSheet(state: RidesState, fixedGroup: String?, onDone: () -> Unit) {
-    var groupId by remember { mutableStateOf(fixedGroup ?: state.groups.firstOrNull()?.id) }
+internal fun ManualShareSheet(state: RidesState, group: String?, onDone: () -> Unit) {
+    var groupId by remember { mutableStateOf(group ?: state.groups.firstOrNull()?.id) }
     var minutes by remember { mutableStateOf(60) }
     var denied by remember { mutableStateOf(false) }
     val ask = rememberSharePermissions { granted ->
@@ -391,7 +391,10 @@ internal fun ManualShareSheet(state: RidesState, fixedGroup: String?, onDone: ()
     GlassSheet(onDismiss = onDone) {
         SheetHeader(stringResource(R.string.carlink_rides_share_now), stringResource(R.string.carlink_rides_share_sheet_body))
         Spacer(Modifier.height(16.dp))
-        if (fixedGroup == null && state.groups.size > 1) {
+        // Always, also with one group: who will see me is the point of this sheet.
+        if (state.groups.isNotEmpty()) {
+            Text(stringResource(R.string.carlink_rides_share_with), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
             RowsCard {
                 state.groups.forEachIndexed { i, g ->
                     if (i > 0) Hairline()

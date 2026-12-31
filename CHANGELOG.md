@@ -6,6 +6,7 @@ is what the in-app update popup shows.
 
 ## [Unreleased]
 
+- MotoPlay: sharing your position always shows which group will see you, and the map names it while you share. Switching groups stops the one before at once.
 - MotoPlay: sharing your position works while you stand still. Both apps only sent it after 5 metres of movement, so a parked rider never showed on anyone's map. The live map now says "Finding your position", and why when positions don't go out or come in.
 - MotoPlay: when Android Auto's head unit server doesn't answer, Home says how to restart it (it only said Android Auto had stopped). Where the phone doesn't let Android Auto run on itself, it says that instead. The diagnostics log records which.
 - MotoPlay: the maps on Android draw again (they stayed blank); a map that can't load says so, and a tap tries again. The dark map has lighter roads and names.

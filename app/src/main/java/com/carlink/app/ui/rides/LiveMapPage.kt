@@ -228,11 +228,12 @@ internal fun LiveMapPage(state: RidesState, groupId: String, tripId: String?, on
                             Text(stringResource(if (mine != null) R.string.carlink_rides_you_are_sharing else R.string.carlink_rides_not_sharing),
                                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(when {
-                                mine == null -> stringResource(R.string.carlink_rides_not_sharing_body)
+                                mine == null -> sharing?.let { context.getString(R.string.carlink_rides_sharing_elsewhere, state.group(it.groupId)?.name ?: "") }
+                                    ?: stringResource(R.string.carlink_rides_not_sharing_body)
                                 link.sendProblem != null -> stringResource(R.string.carlink_rides_send_problem, link.sendProblem ?: "")
                                 !link.sent -> stringResource(R.string.carlink_rides_finding)
-                                mine.tripId != null -> stringResource(R.string.carlink_rides_sharing_trip_short)
-                                else -> context.getString(R.string.carlink_rides_until,
+                                mine.tripId != null -> context.getString(R.string.carlink_rides_sharing_trip, group?.name ?: "")
+                                else -> context.getString(R.string.carlink_rides_sharing_until, group?.name ?: "",
                                     android.text.format.DateFormat.getTimeFormat(context).format(mine.until ?: 0L))
                             }, style = MaterialTheme.typography.bodySmall,
                                 color = if (mine != null && link.sendProblem != null) CarLinkTokens.colors.red else MaterialTheme.colorScheme.onSurfaceVariant)

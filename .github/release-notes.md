@@ -1,4 +1,5 @@
 **Newest changes**
+- Rides: Share shows which group will see you, and lets you change it
 - Rides: other riders now see you as soon as you share, also while standing still (update both phones)
 - Android Auto on this phone: clear steps when it doesn't answer, instead of "stopped"
 - Android maps work again (they stayed blank), and the dark map is easier to read
