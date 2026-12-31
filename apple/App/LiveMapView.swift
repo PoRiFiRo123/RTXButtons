@@ -50,11 +50,11 @@ struct LiveMapView: View {
         HStack {
           Spacer()
           VStack(spacing: 10) {
-            mapButton("location.fill", active: follow) {
+            mapButton("location.fill", active: follow, label: "Follow me") {
               follow.toggle()
               if follow, let me = rides.sharer.lastLocation { camera.center(me.coordinate.latitude, me.coordinate.longitude, span: 1200) }
             }
-            mapButton("arrow.up.left.and.arrow.down.right", active: false) { follow = false; camera.fit(pins.map { ($0.lat, $0.lng) }) }
+            mapButton("arrow.up.left.and.arrow.down.right", active: false, label: "Show all riders") { follow = false; camera.fit(pins.map { ($0.lat, $0.lng) }) }
           }
         }
         panel(trip: trip)
@@ -75,7 +75,8 @@ struct LiveMapView: View {
         if follow, let me = rides.sharer.lastLocation { camera.center(me.coordinate.latitude, me.coordinate.longitude) }
       }
     }
-    .onChange(of: pins.count) { _, n in
+    // Riders loaded earlier are there from the start, so the first look counts too.
+    .onChange(of: pins.count, initial: true) { _, n in
       if !fitted && n > 0 { fitted = true; Task { try? await Task.sleep(for: .milliseconds(400)); camera.fit(pins.map { ($0.lat, $0.lng) }) } }
     }
     .onChange(of: rides.lastAlert) { _, a in
@@ -129,10 +130,10 @@ struct LiveMapView: View {
     return riders.filter { behind.contains($0.userId) }.map(\.name).joined(separator: ", ") + " fell behind"
   }
 
-  private func mapButton(_ symbol: String, active: Bool, action: @escaping () -> Void) -> some View {
+  private func mapButton(_ symbol: String, active: Bool, label: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(active ? Accent.color : .primary).frame(width: 50, height: 50)
-    }.glassCircle()
+    }.glassCircle().accessibilityLabel(label)
   }
 
   @ViewBuilder private func panel(trip: Trip?) -> some View {
